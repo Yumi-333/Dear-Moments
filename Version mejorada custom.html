@@ -1,0 +1,3247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Happy Birthday!</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: #fff7ed;
+      color: #442b3d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 12% 18%, #ffd6e5 0 5px, transparent 6px),
+        radial-gradient(circle at 84% 22%, #ffe08a 0 6px, transparent 7px),
+        radial-gradient(circle at 18% 82%, #c9e8d0 0 5px, transparent 6px),
+        radial-gradient(circle at 88% 78%, #d8d1ff 0 5px, transparent 6px),
+        #fff7ed;
+    }
+
+    .card {
+      position: relative;
+      display: grid;
+      width: min(860px, 100%);
+      min-height: 500px;
+      perspective: 1100px;
+      --page-turn-duration: 2.6s;
+      --envelope-color: #d87980;
+      --envelope-flap-color: #f9dfb9;
+      --cover-color: #ffe2e9;
+      filter: drop-shadow(0 22px 32px #774b4b24);
+    }
+
+    .inside {
+      position: relative;
+      grid-area: 1 / 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      transform-style: preserve-3d;
+      visibility: visible;
+      opacity: 1;
+      min-height: 500px;
+      overflow: hidden;
+      border: 1px solid #f2d9d4;
+      border-radius: 18px;
+      background: #fffdf9;
+      transition: opacity .4s ease .35s, visibility 0s linear;
+    }
+
+    .card:not(.is-open) .inside {
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0s linear var(--page-turn-duration), visibility 0s linear var(--page-turn-duration);
+    }
+
+    .inside-page {
+      min-width: 0;
+      padding: 34px;
+    }
+
+    .photo-page {
+      position: relative;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr);
+      padding-bottom: 58px;
+      background: linear-gradient(145deg, #fff2ed, #fffaf5);
+    }
+
+    .photo-page::after {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      border-right: 1px dashed #e8c9c4;
+      content: "";
+      pointer-events: none;
+    }
+
+    .photo-page-content {
+      display: grid;
+      min-height: 0;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-area: 1 / 1;
+      gap: 16px;
+    }
+
+    .photo-page-content[hidden] { display: none; }
+
+    .left-photo-frame,
+    .right-photo-frame {
+      flex: 0 0 auto;
+      width: 100%;
+      height: auto;
+    }
+
+    .left-photo-frame[hidden],
+    .right-photo-frame[hidden] { display: none; }
+
+    .message-previous-page {
+      display: flex;
+      min-height: 0;
+      flex-direction: column;
+      gap: 12px;
+      grid-area: 1 / 1;
+      padding-top: 0;
+    }
+
+    .message-previous-page[hidden] { display: none; }
+
+    .photo-page.is-continuation {
+      padding-bottom: 100px;
+      background: #fffdf9;
+    }
+
+    .photo-page.is-continuation.has-page-photo {
+      padding-bottom: 80px;
+    }
+
+    .page-label {
+      margin: 0;
+      color: #9c5870;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .message-intro {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .photo-frame {
+      position: relative;
+      display: grid;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      place-items: center;
+      border: 0;
+      border-radius: 16px;
+      background: #fffdf9;
+      color: #9c7580;
+      text-align: center;
+    }
+
+    .photo-frame-actions {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      display: flex;
+      gap: 6px;
+    }
+
+    .photo-frame-actions[hidden] { display: none; }
+
+    .photo-frame-actions button {
+      padding: 7px 12px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 250, 246, .94);
+      color: #874c68;
+      font: inherit;
+      font-size: .75rem;
+      cursor: pointer;
+    }
+
+    .photo-frame-actions button:focus-visible {
+      outline: 3px solid #d7839d;
+      outline-offset: 3px;
+    }
+
+    .first-page-photo-picker {
+      position: absolute;
+      bottom: 54px;
+      left: 52px;
+      z-index: 6;
+      padding: 8px 12px;
+      font-size: .78rem;
+    }
+
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .photo-placeholder {
+      padding: 24px;
+      font-size: .95rem;
+      line-height: 1.6;
+    }
+
+    .photo-picker {
+      justify-self: start;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 999px;
+      background: #f7e4eb;
+      color: #874c68;
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .photo-picker[hidden] {
+      display: none;
+    }
+
+    .photo-picker:hover, .photo-picker:focus-visible,
+    .close-card:hover, .close-card:focus-visible,
+    .open-card:hover, .open-card:focus-visible {
+      outline: 3px solid #d7839d;
+      outline-offset: 3px;
+    }
+
+    .photo-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .message-page {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-height: 0;
+      padding-bottom: 58px;
+      gap: 12px;
+      background:
+        radial-gradient(circle at 90% 12%, #ffe4e8 0 4px, transparent 5px),
+        #fffdf9;
+    }
+
+    .message-photo-picker,
+    .previous-message-photo-picker {
+      position: absolute;
+      right: 52px;
+      bottom: 54px;
+      z-index: 6;
+      padding: 8px 12px;
+      font-size: .78rem;
+    }
+
+    .message-page.is-continuation > .message-intro {
+      display: none;
+    }
+
+    .message-page.is-continuation { padding-bottom: 100px; }
+
+    .message-page.has-page-photo > .message-intro,
+    .message-page.has-page-photo > .signature-block.is-hidden {
+      display: none;
+    }
+
+    .message-page.has-page-photo > .message-input {
+      display: none;
+    }
+
+    .message-page.has-page-photo > .right-photo-frame {
+      flex: 1 1 0;
+      height: auto;
+      min-height: 0;
+    }
+
+    .photo-page.has-page-photo .message-previous-page .message-input {
+      display: none;
+    }
+
+    .photo-page.has-page-photo .message-previous-page .message-intro {
+      display: none;
+    }
+
+    .photo-page.has-page-photo .message-previous-page .left-photo-frame {
+      flex: 1 1 0;
+      height: auto;
+      min-height: 0;
+    }
+
+    .message-page.is-continuation .signature-block.is-hidden { display: none; }
+
+    .message-page.is-continuation .signature-block:not(.is-hidden),
+    .photo-page.is-continuation .signature-block:not(.is-hidden) {
+      min-height: 0;
+    }
+
+    .message-page.is-final-signoff .message-input {
+      display: none;
+    }
+
+    .final-page-note {
+      margin: auto 0 0;
+      color: #9c5870;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      text-align: center;
+    }
+
+    .message-page.is-continuation .close-card {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+    }
+
+    .page-turn-sheet {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      z-index: 4;
+      width: 50%;
+      border-left: 1px solid #e8c9c4;
+      border-radius: 0 17px 17px 0;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          #fff8f1 0,
+          #fff8f1 26px,
+          #e8c6c9 27px,
+          #e8c6c9 28px
+        ),
+        linear-gradient(90deg, #fff8f1 0%, #f7e5df 100%);
+      box-shadow: -10px 0 22px #69445b30;
+      opacity: 0;
+      pointer-events: none;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+      transform: rotateY(0);
+    }
+
+    .inside.is-turning-forward .page-turn-sheet {
+      transform-origin: left center;
+      animation: turn-spread-page-forward .72s ease-in-out;
+    }
+
+    .inside.is-turning-backward .page-turn-sheet {
+      right: 50%;
+      left: 0;
+      border-radius: 17px 0 0 17px;
+      transform-origin: right center;
+      box-shadow: 10px 0 22px #69445b30;
+      animation: turn-spread-page-backward .72s ease-in-out;
+    }
+
+    @keyframes turn-spread-page-forward {
+      0% { opacity: 0; transform: rotateY(0); }
+      10% { opacity: 1; }
+      45% { box-shadow: -14px 0 24px #69445b44; }
+      100% { opacity: 0; transform: rotateY(-180deg); }
+    }
+
+    @keyframes turn-spread-page-backward {
+      0% { opacity: 0; transform: rotateY(0); }
+      10% { opacity: 1; }
+      45% { box-shadow: 14px 0 24px #69445b44; }
+      100% { opacity: 0; transform: rotateY(180deg); }
+    }
+
+    .message-page h2 {
+      margin: 0;
+      color: #743d5b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+    }
+
+    .message-input, .signature-input {
+      width: 100%;
+      border: 1px solid #edd8d2;
+      border-radius: 12px;
+      background: #fffaf6;
+      color: #705d65;
+      font: inherit;
+    }
+
+    .message-input {
+      flex: 1 1 0;
+      min-height: 0;
+      padding: 4px 14px 14px;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      resize: none;
+      white-space: pre-wrap;
+      border: 0;
+      border-radius: 0;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          #fffaf6 0,
+          #fffaf6 26px,
+          #e8c6c9 27px,
+          #e8c6c9 28px
+        );
+      background-attachment: local;
+      color: #684d57;
+      font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+      font-size: clamp(.9rem, 1.3vw, 1rem);
+      letter-spacing: .01em;
+      line-height: 28px;
+    }
+
+    .signature-block {
+      display: flex;
+      min-height: 76px;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .signature-block.is-hidden { visibility: hidden; }
+
+    .signature-input {
+      height: 36px;
+      padding: 4px 14px;
+      border: 0;
+      border-radius: 0;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          #fffaf6 0,
+          #fffaf6 26px,
+          #e8c6c9 27px,
+          #e8c6c9 28px
+        );
+      font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+      font-size: 1rem;
+      line-height: 28px;
+    }
+
+    .message-navigation {
+      position: absolute;
+      right: 8px;
+      bottom: 54px;
+      left: 8px;
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .inside.has-page-photo .message-navigation {
+      bottom: 42px;
+    }
+
+    .message-navigation button {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: #f7e4eb;
+      color: #874c68;
+      font: 1.4rem/1 "Trebuchet MS", "Segoe UI", sans-serif;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    .message-navigation button[hidden] {
+      display: none;
+    }
+
+    .message-navigation button:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    .message-navigation button:focus-visible {
+      outline: 3px solid #d7839d;
+      outline-offset: 3px;
+    }
+
+    .message-page-status {
+      min-width: 72px;
+      color: #874c68;
+      font-size: .78rem;
+      text-align: center;
+    }
+
+    .message-label[hidden] {
+      display: none;
+    }
+
+
+
+    .message-input:focus, .signature-input:focus {
+      border-color: #c97b91;
+      outline: 2px solid #f2cbd5;
+    }
+
+    .close-card {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      z-index: 6;
+      padding: 9px 15px;
+      border: 0;
+      border-radius: 999px;
+      background: #f7e4eb;
+      color: #874c68;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card.is-ready .card-cover {
+      justify-content: center;
+      padding: 24px 20px;
+      background: linear-gradient(
+        145deg,
+        var(--cover-color),
+        color-mix(in srgb, var(--cover-color), #fff0c9 35%)
+      );
+    }
+
+    .card.is-ready:not(.is-envelope-open) .cover-footer > :not(.eyebrow):not(.cover-recipient),
+    .card.is-ready.is-card-revealed .cover-footer > :not(.eyebrow):not(.cover-recipient) {
+      display: none;
+    }
+
+    .card.is-ready.is-envelope-open .card-cover {
+      justify-content: flex-start;
+      padding: 28px 36px 120px;
+    }
+
+    .card.is-ready:not(.is-envelope-open) .card-cover,
+    .card.is-ready.is-card-revealed .card-cover {
+      justify-content: flex-start;
+      padding: 18px 36px 24px;
+    }
+
+    .card.is-ready:not(.is-envelope-open) .cover-footer,
+    .card.is-ready.is-card-revealed .cover-footer {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      left: auto;
+      align-self: stretch;
+      width: auto;
+      margin: 18px 0 0;
+      order: 3;
+    }
+
+    .card.is-envelope-at-start .card-cover > h1,
+    .card.is-envelope-at-start .card-cover > .cake,
+    .card.is-envelope-at-start .cover-footer {
+      display: none;
+    }
+
+    .card.is-sent .send-card,
+    .send-card[hidden],
+    .envelope[hidden],
+    .share-panel[hidden] {
+      display: none;
+    }
+
+    .card.is-envelope-open:not(.is-card-revealed) .card-cover > h1,
+    .card.is-envelope-open:not(.is-card-revealed) .card-cover > .cake,
+    .card.is-envelope-open:not(.is-card-revealed) .cover-footer {
+      visibility: hidden;
+    }
+
+    .envelope {
+      position: relative;
+      order: 1;
+      width: min(460px, 92%);
+      height: 270px;
+      margin: 20px auto 8px;
+      border: 1px solid #d8c5b7;
+      border-radius: 14px;
+      background: repeating-linear-gradient(
+        135deg,
+        #d87980 0 9px,
+        #fffaf1 9px 18px,
+        #6d91ad 18px 27px,
+        #fffaf1 27px 36px
+      );
+      box-shadow: 0 18px 30px #44304433;
+      perspective: 700px;
+    }
+
+    .envelope::before {
+      position: absolute;
+      z-index: 0;
+      inset: 10px;
+      border: 1px solid color-mix(in srgb, var(--envelope-color), white 55%);
+      border-radius: 7px;
+      background: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--envelope-color), white 88%),
+        color-mix(in srgb, var(--envelope-color), white 76%)
+      );
+      content: "";
+    }
+
+    .envelope-letter {
+      position: absolute;
+      z-index: 1;
+      right: 9%;
+      bottom: 12px;
+      left: 9%;
+      display: flex;
+      height: 230px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 2px solid #f2d9d4;
+      border-radius: 12px;
+      background:
+        repeating-linear-gradient(to bottom, #fffdf9 0 31px, #f3dfe0 32px 33px);
+      box-shadow: 0 10px 24px #442b3d33;
+      transform: translateY(0);
+    }
+
+    .envelope-letter-cake { font-size: 2rem; line-height: 1; }
+
+    .envelope-letter-title {
+      color: #743d5b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.15rem, 3vw, 1.7rem);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      z-index: 2;
+      inset: 10px;
+      border-radius: 7px;
+      background: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--envelope-color), white 14%),
+        color-mix(in srgb, var(--envelope-color), #443044 14%)
+      );
+      clip-path: polygon(0 0, 50% 60%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      z-index: 3;
+      inset: 10px 10px auto;
+      height: 66%;
+      border-radius: 7px 7px 0 0;
+      background: linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--envelope-flap-color), white 18%),
+        color-mix(in srgb, var(--envelope-flap-color), #443044 10%)
+      );
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 1.15s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .envelope-stamp {
+      position: absolute;
+      z-index: 5;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      width: 52px;
+      height: 64px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 2px dashed #b86f70;
+      background: #fffaf1;
+      box-shadow: 0 2px 6px #44304422;
+      color: #874c68;
+      transform: rotate(4deg);
+    }
+
+    .envelope-stamp span {
+      font-size: 1.4rem;
+      line-height: 1;
+    }
+
+    .envelope-stamp small {
+      font-size: .48rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .envelope-seal {
+      position: absolute;
+      z-index: 4;
+      top: 47%;
+      left: 50%;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 2px solid #fff0c9;
+      border-radius: 50%;
+      background: #874c68;
+      color: #fffdf9;
+      font-size: 1.35rem;
+      transform: translate(-50%, -50%);
+      animation: envelope-seal-pulse 2.8s ease-in-out infinite;
+    }
+
+    .envelope-recipient {
+      position: absolute;
+      z-index: 6;
+      right: 20px;
+      bottom: 20px;
+      left: 20px;
+      margin: 0;
+      color: #743d5b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .card.is-envelope-open .envelope-letter {
+      z-index: 7;
+      animation: envelope-letter-out 2.25s cubic-bezier(.2,.7,.25,1) both;
+    }
+
+    .card.is-envelope-open .envelope {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 6;
+      order: 0;
+      margin: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      animation: envelope-release 2.25s cubic-bezier(.2,.7,.25,1) both;
+    }
+
+    .card.is-envelope-open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .card.is-envelope-open .envelope-seal {
+      animation: envelope-seal-pop .65s ease-out both;
+    }
+
+    @keyframes envelope-seal-pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.08); }
+    }
+
+    @keyframes envelope-letter-out {
+      0%, 12% { opacity: .9; transform: translateY(0) scale(.82) rotate(0); }
+      35% { opacity: 1; transform: translateY(-38px) scale(.92) rotate(-2deg); }
+      62% { transform: translateY(-160px) scale(1.02) rotate(1deg); }
+      82%, 100% { opacity: 1; transform: translateY(-195px) scale(1) rotate(0); }
+    }
+
+    @keyframes envelope-release {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0); }
+      24% { transform: translate(-50%, -50%) rotate(1deg); }
+      48% { transform: translate(-50%, -50%) rotate(-1.2deg); }
+      72% { transform: translate(-50%, -50%) rotate(.6deg); }
+    }
+
+    @keyframes envelope-seal-pop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      45% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+    }
+
+    .card.is-ready .card-cover .open-card,
+    .card.is-ready .card-cover .send-card,
+    .card.is-ready .card-cover .download-card {
+      order: 2;
+      margin: 10px auto;
+    }
+
+    .card.is-ready .card-cover .edit-card {
+      order: 2;
+      margin: 10px auto;
+    }
+
+    .card.is-ready.is-envelope-open .card-cover .open-card {
+      margin: 60px;
+    }
+
+    .send-card, .download-card {
+      align-self: center;
+      padding: 12px 26px;
+      border: 0;
+      border-radius: 999px;
+      background: #874c68;
+      color: #fffdf9;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .download-card {
+      background: #f7e4eb;
+      color: #874c68;
+    }
+
+    .send-card:hover, .send-card:focus-visible,
+    .download-card:hover, .download-card:focus-visible,
+    .copy-link:hover, .copy-link:focus-visible {
+      outline: 3px solid #d7839d;
+      outline-offset: 3px;
+    }
+
+    .download-status {
+      margin: 4px 0 0;
+      color: #743d5b;
+      font-size: .82rem;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .share-panel {
+      width: min(460px, 100%);
+      margin: 8px auto 0;
+      padding: 12px;
+      border: 1px solid #e8c6c9;
+      border-radius: 12px;
+      background: #fffdf9;
+      color: #743d5b;
+      text-align: left;
+    }
+
+    .share-panel label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: .85rem;
+      font-weight: 700;
+    }
+
+    .share-link-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .share-link {
+      flex: 1;
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid #edd8d2;
+      border-radius: 8px;
+      background: #fffaf6;
+      color: #684d57;
+      font: inherit;
+      font-size: .8rem;
+    }
+
+    .copy-link {
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #f7e4eb;
+      color: #874c68;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .share-status {
+      margin: 8px 0 0;
+      font-size: .82rem;
+      line-height: 1.4;
+    }
+
+    .cover-footer {
+      position: absolute;
+      right: 28px;
+      bottom: 22px;
+      left: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      gap: 12px 20px;
+    }
+
+    .cover-footer .eyebrow {
+      grid-column: 1 / -1;
+      margin: 10px;
+    }
+
+    .cover-recipient, .cover-date, .cover-color {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      color: #743d5b;
+      font-weight: 700;
+    }
+
+    .cover-color-options {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 20px;
+    }
+
+    .cover-text-options {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 20px;
+    }
+
+    .cover-visual-options {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 20px;
+    }
+
+    .cover-text-field {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 4px;
+      color: #743d5b;
+      font-size: .82rem;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .cover-image-control {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 4px;
+      color: #743d5b;
+      font-size: .82rem;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .cover-image-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cover-image-button,
+    .remove-cake-image {
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 999px;
+      background: #f7e4eb;
+      color: #874c68;
+      font: inherit;
+      font-size: .78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cover-image-button:focus-visible,
+    .remove-cake-image:focus-visible {
+      outline: 3px solid #d7839d;
+      outline-offset: 3px;
+    }
+
+    .cake-image-status {
+      min-height: 1em;
+      margin: 0;
+      color: #874c68;
+      font-size: .75rem;
+      font-weight: 400;
+    }
+
+    .card:not(.is-ready) .cover-footer {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      left: auto;
+      align-self: stretch;
+      width: auto;
+      margin: 16px 0 0;
+    }
+
+    .card.is-editing #save-edits {
+      order: 1;
+      position: relative;
+      z-index: 3;
+    }
+
+    .card.is-editing .card-cover > .open-card {
+      margin: 10px auto;
+    }
+
+    .cover-color input {
+      flex: 0 0 36px;
+      width: 36px;
+      height: 30px;
+      padding: 2px;
+      border: 1px solid #c97b91;
+      border-radius: 6px;
+      background: #fffdf9;
+      cursor: pointer;
+    }
+
+    .cover-input {
+      min-width: 0;
+      width: 100%;
+      padding: 6px 2px;
+      border: 0;
+      border-bottom: 1px solid #c97b91;
+      border-radius: 0;
+      background: transparent;
+      color: #743d5b;
+      font: inherit;
+    }
+
+    .cover-recipient .cover-input {
+      width: 70%;
+      border-bottom: 1px solid #D4AF37;
+    }
+
+    .cover-footer.recipient-centered .cover-recipient {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: 80%;
+    }
+
+    .cover-footer.recipient-centered .cover-recipient .cover-input {
+      flex: 1;
+      width: auto;
+    }
+
+    .cover-input:focus {
+      outline: 2px solid #f2cbd5;
+      outline-offset: 2px;
+    }
+
+    .birthday-date-parts {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .birthday-date-part {
+      flex: 0 0 2.5em;
+      width: 2.5em;
+      padding: 6px 0;
+      text-align: center;
+    }
+
+    .birthday-year { flex-basis: 4.5em; width: 4.5em; }
+
+    .birthday-date-separator {
+      color: #743d5b;
+      font-size: .88rem;
+    }
+    .cover-date[hidden] { display: none; }
+
+    .card-cover {
+      position: relative;
+      z-index: 2;
+      grid-area: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow: hidden;
+      padding: 28px 36px 120px;
+      border: 1px solid #f2d9d4;
+      border-radius: 18px;
+      background: linear-gradient(
+        145deg,
+        var(--cover-color),
+        color-mix(in srgb, var(--cover-color), #fff0c9 35%)
+      );
+      box-shadow: inset -12px 0 16px -16px #743d5b99;
+      text-align: center;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      transition:
+        transform var(--page-turn-duration) cubic-bezier(.42,0,.18,1),
+        box-shadow var(--page-turn-duration) cubic-bezier(.42,0,.18,1),
+        visibility 0s var(--page-turn-duration);
+      will-change: transform;
+    }
+
+    .card-cover h1 {
+      margin-top: 20px;
+      white-space: nowrap;
+    }
+
+    .card-cover::before {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      background: linear-gradient(90deg, #442b3d33, transparent 16%, transparent 82%, #442b3d22);
+      content: "";
+      opacity: .15;
+      pointer-events: none;
+      transition: opacity .9s ease;
+    }
+
+    .card-cover::after {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 14px;
+      background: repeating-linear-gradient(0deg, #fffdf9 0 2px, #e9d8d1 2px 3px);
+      box-shadow: 0 0 8px #69445b44;
+      content: "";
+      pointer-events: none;
+      transition: width var(--page-turn-duration) cubic-bezier(.42,0,.18,1), opacity var(--page-turn-duration) cubic-bezier(.42,0,.18,1);
+    }
+
+    .card.is-open .card-cover {
+      visibility: hidden;
+      transform: rotateY(-180deg);
+      box-shadow: inset 12px 0 20px -16px #743d5b99;
+    }
+
+    .card.is-open .card-cover::before {
+      opacity: .65;
+    }
+
+    .card.is-open .card-cover::after {
+      width: 28px;
+      opacity: .65;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #9c5870;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: #743d5b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      line-height: 1.05;
+    }
+
+    .open-card {
+      align-self: center;
+      margin: 60px;
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 999px;
+      background: #874c68;
+      color: #fffdf9;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cake {
+      position: relative;
+      flex: 0 0 160px;
+      width: 180px;
+      height: 160px;
+      margin: 70px auto 0;
+    }
+
+    .cake-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .cake.has-custom-image > :not(.cake-image) {
+      display: none;
+    }
+
+    .plate {
+      position: absolute;
+      bottom: 5px;
+      left: 10px;
+      width: 160px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fffdf9;
+      box-shadow: 0 4px 0 #e7b6a8;
+    }
+
+    .cake-tier {
+      position: absolute;
+      left: 50%;
+      border-radius: 7px 7px 9px 9px;
+      background:
+        radial-gradient(circle, #fff5d8 0 2px, transparent 2.5px) 0 7px / 18px 18px,
+        radial-gradient(circle, #8b75c9 0 1.5px, transparent 2px) 9px 18px / 18px 18px,
+        linear-gradient(#fff8e9 0 8px, #f3a1a0 8px 100%);
+      background-repeat: repeat-x, repeat-x, no-repeat;
+      box-shadow: inset 0 -5px #d76e83, 0 2px 3px #a6546633;
+      transform: translateX(-50%);
+    }
+
+    .cake-tier-bottom {
+      bottom: 16px;
+      width: 140px;
+      height: 44px;
+    }
+
+    .cake-tier-middle {
+      bottom: 57px;
+      width: 108px;
+      height: 38px;
+    }
+
+    .cake-tier-top {
+      bottom: 92px;
+      width: 76px;
+      height: 34px;
+    }
+
+    .candle {
+      position: absolute;
+      z-index: 3;
+      top: -38px;
+      left: calc(50% - 4.5px);
+      width: 9px;
+      height: 38px;
+      border-radius: 4px;
+      background: repeating-linear-gradient(135deg, #fff 0 5px, #8b75c9 5px 9px);
+      animation: candle-sway 1.2s ease-in-out infinite alternate;
+      transform-origin: center bottom;
+    }
+
+    .cake-topper {
+      position: absolute;
+      top: -10px;
+      left: calc(50% - 27px);
+      z-index: 2;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #c94763;
+      box-shadow: 0 2px 0 #96334d;
+    }
+
+    .cake-topper::after {
+      position: absolute;
+      top: -4px;
+      left: 6px;
+      width: 9px;
+      height: 5px;
+      border-radius: 9px 0 9px 0;
+      background: #7eaa70;
+      content: "";
+      transform: rotate(-25deg);
+    }
+
+    .cake-topper-second { left: calc(50% + 17px); }
+
+    .cake-age {
+      position: absolute;
+      z-index: 2;
+      top: calc(50% + 4px);
+      left: 50%;
+      min-width: 48px;
+      padding: 2px 8px;
+      border: 1px solid #d76e83;
+      border-radius: 999px;
+      background: #fff0d3;
+      color: #743d5b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.1;
+      text-align: center;
+      transform: translate(-50%, -50%);
+    }
+
+    .cake-age:empty { display: none; }
+
+    .candle::before {
+      position: absolute;
+      inset: -12px -5px auto -5px;
+      height: 18px;
+      content: "";
+      background: radial-gradient(circle, rgba(255, 188, 80, 0.6), transparent 70%);
+      filter: blur(6px);
+      animation: glow 1s ease-in-out infinite alternate;
+    }
+
+    .flame {
+      position: absolute;
+      top: -14px;
+      left: 0;
+      width: 9px;
+      height: 15px;
+      border-radius: 60% 40% 70% 30% / 70% 35% 65% 30%;
+      background: linear-gradient(180deg, #fff7c1 0%, #ffd86b 22%, #ff8a1d 58%, #ff4b27 100%);
+      box-shadow: 0 0 10px rgba(255, 161, 56, 0.8), 0 0 18px rgba(255, 111, 28, 0.6);
+      transform-origin: center bottom;
+      animation: flameDance 0.8s ease-in-out infinite alternate;
+    }
+
+    .flame::before,
+    .flame::after {
+      position: absolute;
+      content: "";
+      border-radius: 60% 40% 70% 30% / 70% 35% 65% 30%;
+      inset: 0;
+    }
+
+    .flame::before {
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255, 180, 54, 0.8));
+      transform: scale(0.7) translate(-1px, 1px) rotate(-9deg);
+      opacity: 0.8;
+      animation: ember 0.7s ease-in-out infinite alternate;
+    }
+
+    .flame::after {
+      background: linear-gradient(180deg, transparent 0%, rgba(255, 62, 29, 0.9) 100%);
+      transform: scale(0.58) translate(2px, 4px) rotate(12deg);
+      opacity: 0.9;
+      animation: ember 0.9s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes flameDance {
+      0% {
+        transform: rotate(-12deg) scaleY(0.9) scaleX(0.96);
+        opacity: 0.9;
+      }
+      25% {
+        transform: rotate(10deg) scaleY(1.08) scaleX(1.05);
+      }
+      50% {
+        transform: rotate(-6deg) scaleY(0.98) scaleX(1.1);
+      }
+      75% {
+        transform: rotate(14deg) scaleY(1.15) scaleX(0.92);
+      }
+      100% {
+        transform: rotate(-10deg) scaleY(0.88) scaleX(1.04);
+        opacity: 1;
+      }
+    }
+
+    @keyframes ember {
+      from { transform: scale(0.7) translate(-1px, 1px) rotate(-9deg); opacity: 0.75; }
+      to { transform: scale(0.88) translate(2px, 2px) rotate(10deg); opacity: 1; }
+    }
+
+    @keyframes candle-sway {
+      from { transform: rotate(-3deg); }
+      to { transform: rotate(3deg); }
+    }
+
+    @keyframes glow {
+      from { transform: scale(0.9); opacity: 0.5; }
+      to { transform: scale(1.15); opacity: 0.8; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; }
+      .card-cover, .inside, .envelope-flap { transition: none !important; }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 0; }
+      .card, .inside { min-height: 460px; }
+      .inside-page { padding: 20px 14px; }
+      .photo-page { padding-bottom: 70px; }
+      .message-page { padding-bottom: 70px; }
+      .message-input { min-height: 100px; }
+      .message-navigation,
+      .inside.has-page-photo .message-navigation {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+      }
+      .message-navigation button {
+        width: 44px;
+        height: 44px;
+        font-size: 1.55rem;
+      }
+      .message-page.is-continuation .close-card { bottom: 68px; }
+      .message-page.has-final-photo-picker > .message-photo-picker {
+        right: 14px;
+        bottom: 112px;
+        left: 14px;
+        text-align: center;
+      }
+      .card-cover { padding: 20px 14px 100px; }
+      .card.is-ready.is-envelope-open .card-cover { padding: 20px 14px 100px; }
+      .card.is-ready:not(.is-envelope-open) .card-cover,
+      .card.is-ready.is-card-revealed .card-cover { padding: 12px 14px 0; }
+      .card-cover h1 { font-size: clamp(1.5rem, 8vw, 2rem); }
+      .card.is-ready:not(.is-envelope-open) .card-cover > h1,
+      .card.is-ready.is-card-revealed .card-cover > h1 {
+        margin-top: 0;
+        font-size: clamp(2rem, 7vw, 2.7rem);
+      }
+      .envelope {
+        width: min(360px, 100%);
+        height: 230px;
+      }
+      .envelope-letter {
+        right: 9%;
+        bottom: 14px;
+        left: 9%;
+        height: 184px;
+      }
+      .envelope-stamp {
+        top: 16px;
+        right: 16px;
+        width: 44px;
+        height: 54px;
+      }
+      .card-cover .cake {
+        margin-top: 70px;
+        margin-bottom: -6px;
+        transform: translateY(6px) scale(.9);
+      }
+      .card.is-ready:not(.is-envelope-open) .card-cover .cake,
+      .card.is-ready.is-envelope-open.is-card-revealed .card-cover .cake {
+        margin: 39px auto 0;
+        transform: scale(.82);
+      }
+      .card-cover .open-card { margin: 60px; }
+      .card.is-ready:not(.is-envelope-open) .card-cover .open-card,
+      .card.is-ready.is-envelope-open.is-card-revealed .card-cover .open-card {
+        margin: 13px auto 46px;
+        padding: 8px 20px;
+        font-size: .78rem;
+      }
+      .card.is-ready.is-envelope-open .card-cover .open-card { margin: 60px; }
+      .card.is-ready:not(.is-envelope-open) .card-cover .edit-card,
+      .card.is-ready:not(.is-envelope-open) .card-cover .send-card,
+      .card.is-ready:not(.is-envelope-open) .card-cover #download-card,
+      .card.is-ready.is-envelope-open.is-card-revealed .card-cover .edit-card,
+      .card.is-ready.is-envelope-open.is-card-revealed .card-cover .send-card,
+      .card.is-ready.is-envelope-open.is-card-revealed .card-cover #download-card {
+        margin: 8px auto;
+        padding: 8px 20px;
+        font-size: .78rem;
+      }
+      .cover-footer {
+        right: 14px;
+        bottom: 16px;
+        left: 14px;
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+      .cover-footer .eyebrow { grid-column: auto; }
+      .card.is-ready:not(.is-envelope-open) .cover-footer,
+      .card.is-ready.is-envelope-open.is-card-revealed .cover-footer {
+        margin-top: 30px;
+      }
+      .card.is-ready:not(.is-envelope-open) .cover-footer .eyebrow,
+      .card.is-ready.is-envelope-open.is-card-revealed .cover-footer .eyebrow {
+        margin: 0 0 8px;
+        font-size: .62rem;
+      }
+      .cover-text-options { grid-template-columns: 1fr; gap: 7px; }
+      .cover-visual-options { grid-template-columns: 1fr; gap: 7px; }
+      .cover-date .cover-input { font-size: .8rem; }
+    }
+
+    @media (min-width: 601px) and (max-height: 700px) {
+      body { padding: 12px 24px; }
+      .card-cover { padding: 18px 36px 84px; }
+      .card-cover h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
+      .card-cover .cake { margin-top: 70px; }
+      .card-cover .open-card { margin: 60px; }
+    }
+
+    @media (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+      body {
+        padding: 6px 12px;
+        place-items: start center;
+      }
+      .inside-page { padding: 10px 12px; }
+      .photo-page { padding-bottom: 80px; }
+      .photo-page, .message-page { gap: 7px; }
+      .message-page { padding-bottom: 80px; }
+      .message-navigation { right: 8px; bottom: 54px; left: 8px; }
+      .message-input { min-height: 0; }
+      .envelope {
+        width: min(310px, 78%);
+        height: 170px;
+      }
+      .envelope-letter {
+        height: 132px;
+        gap: 4px;
+      }
+      .envelope-letter-cake { font-size: 1.4rem; }
+      .envelope-letter-title { font-size: .92rem; }
+      .envelope-stamp {
+        top: 12px;
+        right: 14px;
+        width: 38px;
+        height: 46px;
+      }
+      .card-cover { padding: 10px 14px 68px; }
+      .card.is-ready.is-envelope-open .card-cover { padding: 10px 14px 68px; }
+      .card-cover .eyebrow { margin-bottom: 4px; }
+      .card-cover h1 {
+        margin-top: 2px;
+        font-size: clamp(1.5rem, 5vw, 2rem);
+      }
+      .card-cover .cake {
+        flex-basis: 100px;
+        width: 140px;
+        height: 100px;
+        margin-top: 70px;
+        transform: scale(.68);
+        transform-origin: top center;
+      }
+      .card-cover .open-card {
+        margin: 4px;
+        padding: 9px 18px;
+      }
+      .cover-footer {
+        right: 14px;
+        bottom: 6px;
+        left: 14px;
+        grid-template-columns: 1fr 1fr;
+        gap: 2px 10px;
+      }
+      .cover-footer .eyebrow {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: .68rem;
+      }
+      .cover-footer .cover-recipient,
+      .cover-footer .cover-date,
+      .cover-footer .cover-color { font-size: .78rem; }
+      .cover-color-options { gap: 2px 10px; }
+      .cover-text-options { gap: 2px 10px; }
+      .cover-visual-options { gap: 2px 10px; }
+      .cover-text-field { font-size: .72rem; }
+      .cover-date .cover-input { font-size: .72rem; }
+    }
+    
+  </style>
+</head>
+<body>
+  <main class="card" id="birthday-card">
+    <div class="inside" id="card-inside">
+      <section class="inside-page photo-page" aria-label="Photo side of the card">
+        <div class="photo-frame left-photo-frame" id="left-photo-frame" hidden>
+          <div class="photo-frame-actions" id="left-photo-actions" hidden>
+            <button id="replace-left-photo" type="button">Replace photo</button>
+            <button id="remove-left-page-photo" type="button">Remove photo</button>
+          </div>
+        </div>
+        <div class="photo-page-content" id="photo-page-content">
+          <p class="page-label" id="photo-page-label">A favorite memory</p>
+          <div class="photo-frame" id="photo-frame">
+            <span class="photo-placeholder" id="photo-placeholder">Your favorite photo will appear here</span>
+            <div class="photo-frame-actions" id="main-photo-actions" hidden>
+              <button id="replace-main-photo" type="button">Replace photo</button>
+              <button id="remove-main-photo" type="button">Remove photo</button>
+            </div>
+          </div>
+        </div>
+        <div class="message-previous-page" id="message-previous-page" hidden>
+          <textarea class="message-input" id="previous-message-input" aria-label="Edit the previous part of your message" aria-describedby="message-page-status" wrap="soft"></textarea>
+          <label class="photo-picker previous-message-photo-picker" id="previous-message-photo-picker" for="extra-photo-input">Add photo to this page</label>
+        </div>
+      </section>
+      <section class="inside-page message-page" aria-label="Write your birthday message">
+        <div class="message-intro" id="message-intro">
+          <p class="page-label">A little note for you</p>
+          <h2 id="message-greeting">Happy Birthday!</h2>
+          <label class="message-label" id="message-label" for="message-input">Your message</label>
+        </div>
+        <textarea class="message-input" id="message-input" aria-describedby="message-page-status" placeholder="Write something heartfelt, funny, or totally your own..." wrap="soft"></textarea>
+        <div class="photo-frame right-photo-frame" id="right-photo-frame" hidden>
+          <div class="photo-frame-actions" id="right-photo-actions" hidden>
+            <button id="replace-right-photo" type="button">Replace photo</button>
+            <button id="remove-right-page-photo" type="button">Remove photo</button>
+          </div>
+        </div>
+        <label class="photo-picker message-photo-picker" id="message-photo-picker" for="extra-photo-input">Add photo to this page</label>
+        <label class="photo-picker first-page-photo-picker" id="first-page-photo-picker" for="photo-input">Add optional first-page photo</label>
+        <p class="final-page-note" id="final-page-note" hidden>,</p>
+        <div class="signature-block" id="signature-block">
+          <label for="signature-input">From</label>
+          <input class="signature-input" id="signature-input" type="text" placeholder="Your name" aria-label="Your name">
+        </div>
+        <button class="close-card" id="close-card" type="button">Close card</button>
+      </section>
+      <input class="photo-input" id="photo-input" type="file" accept="image/*">
+      <input class="photo-input" id="extra-photo-input" type="file" accept="image/*" aria-label="Photo to add to this page">
+      <nav class="message-navigation" aria-label="Message pages">
+        <button id="previous-message-page" type="button" aria-label="Previous page" disabled>&larr;</button>
+        <span class="message-page-status" id="message-page-status" aria-live="polite">Page 1 of 1</span>
+        <button id="next-message-page" type="button" aria-label="Next page" disabled>&rarr;</button>
+      </nav>
+      <div class="page-turn-sheet" aria-hidden="true"></div>
+    </div>
+    <section class="card-cover" aria-labelledby="birthday-title">
+      <h1 id="birthday-title">Happy Birthday!</h1>
+      <div class="cake" role="img" aria-label="A decorated three-tier birthday cake with cherries and a lit candle">
+        <img class="cake-image" id="cake-image" alt="Imagen personalizada de cumpleaños" hidden>
+        <div class="cake-tier cake-tier-top">
+          <div class="candle"><span class="flame"></span></div>
+          <span class="cake-topper"></span>
+          <span class="cake-topper cake-topper-second"></span>
+        </div>
+        <div class="cake-tier cake-tier-middle"></div>
+        <div class="cake-tier cake-tier-bottom"></div>
+        <span class="cake-age" id="cake-age"></span>
+        <div class="plate"></div>
+      </div>
+      <button class="open-card" id="open-card" type="button" aria-controls="card-inside" aria-expanded="false">Abrir tarjeta</button>
+      <div class="envelope" id="envelope" role="group" aria-label="Sobre de cumpleaños cerrado" hidden>
+        <div class="envelope-letter" aria-hidden="true">
+          <span class="envelope-icon envelope-letter-cake">🎂</span>
+          <span class="envelope-letter-title" id="envelope-greeting">Happy Birthday!</span>
+        </div>
+        <div class="envelope-pocket" aria-hidden="true"></div>
+        <div class="envelope-flap" aria-hidden="true"></div>
+        <div class="envelope-stamp" aria-hidden="true">
+          <span class="envelope-icon">🎂</span>
+          <small>CORREO</small>
+        </div>
+        <span class="envelope-icon envelope-seal" aria-hidden="true">🎂</span>
+        <p class="envelope-recipient" id="envelope-recipient"></p>
+      </div>
+      <button class="download-card edit-card" id="edit-card" type="button" hidden>Editar</button>
+      <button class="download-card" id="save-edits" type="button" hidden>Guardar cambios</button>
+      <p class="download-status" id="edit-status" role="status" aria-live="polite" hidden></p>
+      <button class="send-card" id="send-card" type="button" hidden>Enviar a otra persona</button>
+      <button class="download-card" id="download-card" type="button" hidden>Descargar para enviar</button>
+      <p class="download-status" id="download-status" role="status" aria-live="polite" hidden></p>
+      <section class="share-panel" id="share-panel" aria-label="Enlace para compartir" hidden>
+        <label for="share-link">Enlace permanente de la carta</label>
+        <div class="share-link-row">
+          <input class="share-link" id="share-link" type="text" readonly>
+          <button class="copy-link" id="copy-link" type="button">Copiar</button>
+        </div>
+        <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
+      </section>
+      <div class="cover-footer">
+        <p class="eyebrow" id="celebration-line">A little celebration for you</p>
+        <div class="cover-text-options" role="group" aria-label="Personalizar los textos">
+          <label class="cover-text-field" for="greeting-input">
+            Texto de felicitación
+            <input class="cover-input" id="greeting-input" type="text" maxlength="100" value="Happy Birthday!">
+          </label>
+          <label class="cover-text-field" for="celebration-input">
+            Frase de celebración
+            <input class="cover-input" id="celebration-input" type="text" maxlength="100" value="A little celebration for you">
+          </label>
+        </div>
+        <div class="cover-visual-options" role="group" aria-label="Personalizar la imagen de la tarta">
+          <label class="cover-text-field" for="cake-icon-input">
+            Icono (emoji o símbolo)
+            <input class="cover-input" id="cake-icon-input" type="text" maxlength="12" value="🎂">
+          </label>
+          <div class="cover-image-control">
+            <span>Imagen de la tarta</span>
+            <div class="cover-image-actions">
+              <label class="cover-image-button" for="cake-image-input">Elegir imagen</label>
+              <input class="photo-input" id="cake-image-input" type="file" accept="image/*" aria-label="Elegir una imagen para sustituir la tarta">
+              <button class="remove-cake-image" id="remove-cake-image" type="button" hidden>Quitar imagen</button>
+            </div>
+            <p class="cake-image-status" id="cake-image-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <label class="cover-recipient" for="recipient-input">To
+          <input class="cover-input" id="recipient-input" type="text" placeholder="Name">
+        </label>
+        <div class="cover-date" id="birthday-field">
+          <span id="birthday-label">Birthday</span>
+          <div class="birthday-date-parts" role="group" aria-labelledby="birthday-label">
+            <input class="cover-input birthday-date-part" id="birthday-day" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="DD" aria-label="Day" autocomplete="bday-day">
+            <span class="birthday-date-separator" aria-hidden="true">/</span>
+            <input class="cover-input birthday-date-part" id="birthday-month" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="MM" aria-label="Month" autocomplete="bday-month">
+            <span class="birthday-date-separator" aria-hidden="true">/</span>
+            <input class="cover-input birthday-date-part birthday-year" id="birthday-year" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="YYYY" aria-label="Year" autocomplete="bday-year">
+          </div>
+        </div>
+        <div class="cover-color-options" role="group" aria-label="Personalizar los colores">
+          <label class="cover-color" for="envelope-color">
+            Color del sobre
+            <input id="envelope-color" type="color" value="#d87980">
+          </label>
+          <label class="cover-color" for="envelope-flap-color">
+            Color de la tapa del sobre
+            <input id="envelope-flap-color" type="color" value="#f9dfb9">
+          </label>
+          <label class="cover-color" for="cover-color">
+            Color de la portada
+            <input id="cover-color" type="color" value="#ffe2e9">
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const card = document.getElementById("birthday-card");
+    const cardInside = document.getElementById("card-inside");
+    const openButton = document.getElementById("open-card");
+    const closeButton = document.getElementById("close-card");
+    const sendButton = document.getElementById("send-card");
+    const downloadButton = document.getElementById("download-card");
+    const downloadStatus = document.getElementById("download-status");
+    const editButton = document.getElementById("edit-card");
+    const saveEditsButton = document.getElementById("save-edits");
+    const editStatus = document.getElementById("edit-status");
+    const envelope = document.getElementById("envelope");
+    const envelopeRecipient = document.getElementById("envelope-recipient");
+    const sharePanel = document.getElementById("share-panel");
+    const shareLinkInput = document.getElementById("share-link");
+    const copyLinkButton = document.getElementById("copy-link");
+    const shareStatus = document.getElementById("share-status");
+    const photoInput = document.getElementById("photo-input");
+    const extraPhotoInput = document.getElementById("extra-photo-input");
+    const firstPagePhotoPicker = document.getElementById("first-page-photo-picker");
+    const messagePhotoPicker = document.getElementById("message-photo-picker");
+    const previousMessagePhotoPicker = document.getElementById("previous-message-photo-picker");
+    const photoFrame = document.getElementById("photo-frame");
+    const mainPhotoActions = document.getElementById("main-photo-actions");
+    const leftPhotoFrame = document.getElementById("left-photo-frame");
+    const rightPhotoFrame = document.getElementById("right-photo-frame");
+    const leftPhotoActions = document.getElementById("left-photo-actions");
+    const rightPhotoActions = document.getElementById("right-photo-actions");
+    const replaceMainPhotoButton = document.getElementById("replace-main-photo");
+    const removeMainPhotoButton = document.getElementById("remove-main-photo");
+    const replaceLeftPhotoButton = document.getElementById("replace-left-photo");
+    const replaceRightPhotoButton = document.getElementById("replace-right-photo");
+    const finalPageNote = document.getElementById("final-page-note");
+    const photoPlaceholder = document.getElementById("photo-placeholder");
+    const photoPageLabel = document.getElementById("photo-page-label");
+    const cakeAge = document.getElementById("cake-age");
+    const birthdayDayInput = document.getElementById("birthday-day");
+    const birthdayMonthInput = document.getElementById("birthday-month");
+    const birthdayYearInput = document.getElementById("birthday-year");
+    const birthdayField = document.getElementById("birthday-field");
+    const envelopeColorInput = document.getElementById("envelope-color");
+    const envelopeFlapColorInput = document.getElementById("envelope-flap-color");
+    const coverColorInput = document.getElementById("cover-color");
+    const greetingInput = document.getElementById("greeting-input");
+    const celebrationInput = document.getElementById("celebration-input");
+    const cakeIconInput = document.getElementById("cake-icon-input");
+    const cakeImageInput = document.getElementById("cake-image-input");
+    const cakeImageElement = document.getElementById("cake-image");
+    const cakeImageStatus = document.getElementById("cake-image-status");
+    const removeCakeImageButton = document.getElementById("remove-cake-image");
+    const cake = cakeImageElement.parentElement;
+    const envelopeIcons = document.querySelectorAll(".envelope-icon");
+    const birthdayTitle = document.getElementById("birthday-title");
+    const messageGreeting = document.getElementById("message-greeting");
+    const envelopeGreeting = document.getElementById("envelope-greeting");
+    const celebrationLine = document.getElementById("celebration-line");
+    const defaultEnvelopeColor = "#d87980";
+    const defaultEnvelopeFlapColor = "#f9dfb9";
+    const defaultCoverColor = "#ffe2e9";
+    const defaultGreeting = "Happy Birthday!";
+    const defaultCelebration = "A little celebration for you";
+    const defaultCakeIcon = "🎂";
+    const savedCardStorageKey = "birthday-card-saved-edits";
+    const coverFooter = document.querySelector(".cover-footer");
+    const recipientInput = document.getElementById("recipient-input");
+    const messageInput = document.getElementById("message-input");
+    const previousMessageInput = document.getElementById("previous-message-input");
+    const previousMessagePage = document.getElementById("message-previous-page");
+    const messageIntro = document.getElementById("message-intro");
+    const removeLeftPhotoButton = document.getElementById("remove-left-page-photo");
+    const removeRightPhotoButton = document.getElementById("remove-right-page-photo");
+    const messagePage = document.querySelector(".message-page");
+    const photoPage = document.querySelector(".photo-page");
+    const photoPageContent = document.getElementById("photo-page-content");
+    const messageLabel = document.getElementById("message-label");
+    const signatureInput = document.getElementById("signature-input");
+    const signatureBlock = document.getElementById("signature-block");
+    const messagePageStatus = document.getElementById("message-page-status");
+    const previousMessagePageButton = document.getElementById("previous-message-page");
+    const nextMessagePageButton = document.getElementById("next-message-page");
+    let birthdayIsValid = false;
+    let birthdayAgeUpdateTimeout = null;
+    let birthdayAgeStorageUnavailable = false;
+    let photoUrl = null;
+    let mainPhotoImage = null;
+    let cakeImage = null;
+    let cakeImageUrl = null;
+    let extraPhotoPages = [];
+    let pendingPhotoAfterTextPage = 0;
+    let pendingPhotoSide = "left";
+    let pendingPhotoIsFinalPage = false;
+    let finalPhotoPickerAvailable = false;
+    let photoToReplace = null;
+    let messagePageIndex = 0;
+    let currentSpreadIndex = 0;
+    let messageSpreadSequence = [];
+    let messagePageIsTurning = false;
+    let messagePageTurnTimeouts = [];
+    let isSharedCard = false;
+    let isEditing = false;
+    let isEnvelopeOpen = false;
+    let isEnvelopeAtStart = false;
+    let isSent = false;
+    const embeddedCardData = null;
+
+    function updateMessagePagination(followTyping, sourceInput, layoutRetry) {
+      const activeInput = sourceInput || messageInput;
+      const currentScrollTop = activeInput.scrollTop;
+      const leftPhotoWasHidden = leftPhotoFrame.hidden;
+      const rightPhotoWasHidden = rightPhotoFrame.hidden;
+      leftPhotoFrame.hidden = true;
+      rightPhotoFrame.hidden = true;
+      messagePage.classList.remove("is-continuation", "is-final-signoff", "has-page-photo");
+      messagePage.insertBefore(messageIntro, messageInput);
+      messageLabel.htmlFor = messageInput.id;
+      messagePage.insertBefore(finalPageNote, closeButton);
+      messagePage.insertBefore(signatureBlock, closeButton);
+      signatureBlock.classList.add("is-hidden");
+      messageInput.style.height = "";
+      messageInput.style.flex = "";
+      messageInput.style.paddingBottom = "";
+      messageInput.style.minHeight = "";
+      messageInput.style.display = "";
+      previousMessageInput.style.height = "";
+      previousMessageInput.style.flex = "";
+      previousMessageInput.style.paddingBottom = "";
+      previousMessageInput.style.minHeight = "";
+      const inputStyle = getComputedStyle(messageInput);
+      const lineHeight = Number.parseFloat(inputStyle.lineHeight);
+      const paddingTop = Number.parseFloat(inputStyle.paddingTop);
+      const basePaddingBottom = Number.parseFloat(inputStyle.paddingBottom);
+      const introHeight = Math.floor((messageInput.clientHeight - paddingTop - basePaddingBottom) / lineHeight) * lineHeight;
+      messagePage.classList.add("is-continuation");
+      const continuationHeight = Math.floor((messageInput.clientHeight - paddingTop - basePaddingBottom) / lineHeight) * lineHeight;
+      if (!introHeight || !continuationHeight) {
+        leftPhotoFrame.hidden = leftPhotoWasHidden;
+        rightPhotoFrame.hidden = rightPhotoWasHidden;
+        const retryCount = layoutRetry || 0;
+        if (card.classList.contains("is-open") && retryCount < 2) {
+          window.requestAnimationFrame(function () {
+            updateMessagePagination(false, undefined, retryCount + 1);
+          });
+        }
+        return;
+      }
+
+      messagePage.classList.remove("is-continuation");
+      messageInput.style.height = `${introHeight + paddingTop + basePaddingBottom}px`;
+      messageInput.style.flex = "none";
+      messageInput.style.minHeight = "0px";
+      messageInput.style.height = "0px";
+      const naturalScrollHeight = messageInput.scrollHeight;
+      const naturalTextHeight = Math.ceil(
+        Math.max(0, naturalScrollHeight - paddingTop - basePaddingBottom) / lineHeight
+      ) * lineHeight;
+      messageInput.style.minHeight = "";
+      messageInput.style.height = `${introHeight + paddingTop + basePaddingBottom}px`;
+      const textContentHeight = messageInput.value.length > 0 ? naturalTextHeight : introHeight;
+      const photosByPage = new Map();
+      let finalPagePhoto = null;
+      extraPhotoPages.forEach(function (page) {
+        if (page.isFinalPage) {
+          finalPagePhoto = finalPagePhoto || page;
+          return;
+        }
+        const pageIndex = Number.isInteger(page.afterTextPage) && page.afterTextPage >= 0
+          ? page.afterTextPage
+          : 0;
+        if (!photosByPage.has(pageIndex)) photosByPage.set(pageIndex, page);
+      });
+      const hasSeparatePhotoPage = Boolean(mainPhotoImage);
+      let introTextPageIndex = 0;
+      while (photosByPage.has(introTextPageIndex)) introTextPageIndex += 1;
+      updateBirthdayVisibility();
+      let finalPhotoPageIndex = null;
+      const pageCapacity = function (pageIndex) {
+        const pageHeight = pageIndex === introTextPageIndex ? introHeight : continuationHeight;
+        return photosByPage.has(pageIndex) || pageIndex === finalPhotoPageIndex
+          ? 0
+          : pageHeight;
+      };
+      let textPageCount = 1;
+      let coveredTextHeight = pageCapacity(0);
+      while (messageInput.value.length > 0 && coveredTextHeight < textContentHeight) {
+        coveredTextHeight += pageCapacity(textPageCount);
+        textPageCount += 1;
+      }
+      const lastPhotoPageIndex = photosByPage.size
+        ? Math.max.apply(null, Array.from(photosByPage.keys()))
+        : -1;
+      let lastPageIndex = Math.max(textPageCount - 1, lastPhotoPageIndex);
+      if (photosByPage.has(lastPageIndex)) lastPageIndex += 1;
+      finalPhotoPageIndex = finalPagePhoto ? lastPageIndex + 1 : null;
+      if (finalPagePhoto) finalPagePhoto.afterTextPage = finalPhotoPageIndex;
+      const pageCount = lastPageIndex + 1 + Number(Boolean(finalPagePhoto));
+      const pageOffset = function (pageIndex) {
+        let offset = 0;
+        for (let index = 0; index < pageIndex; index += 1) {
+          offset += pageCapacity(index);
+        }
+        return offset;
+      };
+      const firstTextPage = { type: "text", pageIndex: 0 };
+      const firstSpreadRightPage = hasSeparatePhotoPage
+        ? firstTextPage
+        : lastPageIndex >= 1
+          ? { type: "text", pageIndex: 1 }
+          : null;
+      messageSpreadSequence = [{
+        type: "text",
+        leftPage: hasSeparatePhotoPage ? null : firstTextPage,
+        rightPage: firstSpreadRightPage,
+        leftPageIndex: hasSeparatePhotoPage ? null : 0,
+        rightPageIndex: hasSeparatePhotoPage
+          ? 0
+          : firstSpreadRightPage
+            ? firstSpreadRightPage.pageIndex
+            : null,
+        leftPhoto: hasSeparatePhotoPage ? null : photosByPage.get(0) || null,
+        rightPhoto: hasSeparatePhotoPage
+          ? photosByPage.get(0) || null
+          : firstSpreadRightPage
+            ? photosByPage.get(firstSpreadRightPage.pageIndex) || null
+            : null
+      }];
+
+      const diaryPages = [];
+      const firstUnpairedTextPage = hasSeparatePhotoPage
+        ? 1
+        : firstSpreadRightPage
+          ? 2
+          : 1;
+      for (let textPageIndex = firstUnpairedTextPage; textPageIndex <= lastPageIndex; textPageIndex += 1) {
+        diaryPages.push({
+          type: "text",
+          pageIndex: textPageIndex
+        });
+      }
+
+      for (let pagePosition = 0; pagePosition < diaryPages.length; pagePosition += 2) {
+        const leftPage = diaryPages[pagePosition];
+        const rightPage = diaryPages[pagePosition + 1] || null;
+        messageSpreadSequence.push({
+          type: "spread",
+          leftPage: leftPage,
+          rightPage: rightPage,
+          leftPageIndex: leftPage.type === "text" ? leftPage.pageIndex : null,
+          rightPageIndex: rightPage && rightPage.type === "text" ? rightPage.pageIndex : null,
+          leftPhoto: photosByPage.get(leftPage.pageIndex) || null,
+          rightPhoto: rightPage ? photosByPage.get(rightPage.pageIndex) || null : null
+        });
+      }
+      if (finalPagePhoto) {
+        const finalSpread = messageSpreadSequence[messageSpreadSequence.length - 1];
+        const finalPhotoPage = {
+          type: "photo",
+          pageIndex: finalPhotoPageIndex
+        };
+        if (!Number.isInteger(finalSpread.rightPageIndex)) {
+          finalSpread.rightPage = finalPhotoPage;
+          finalSpread.rightPageIndex = finalPhotoPageIndex;
+          finalSpread.rightPhoto = finalPagePhoto;
+        } else {
+          messageSpreadSequence.push({
+            type: "spread",
+            leftPage: finalPhotoPage,
+            rightPage: null,
+            leftPageIndex: finalPhotoPageIndex,
+            rightPageIndex: null,
+            leftPhoto: finalPagePhoto,
+            rightPhoto: null
+          });
+        }
+      }
+
+      if (followTyping) {
+        let visiblePage = 0;
+        if (activeInput !== previousMessageInput) {
+          for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
+            if (photosByPage.has(pageIndex)) continue;
+            const pageStart = pageOffset(pageIndex);
+            const pageEnd = pageOffset(pageIndex + 1);
+            if (
+              currentScrollTop >= pageStart &&
+              (currentScrollTop < pageEnd || pageIndex === lastPageIndex)
+            ) {
+              visiblePage = pageIndex;
+            }
+          }
+        } else {
+          visiblePage = messagePageIndex;
+        }
+        const activeSpreadIndex = messageSpreadSequence.findIndex(function (spread) {
+          return spread.leftPageIndex === visiblePage || spread.rightPageIndex === visiblePage;
+        });
+        if (activeSpreadIndex >= 0) currentSpreadIndex = activeSpreadIndex;
+      }
+
+      const lastSpreadIndex = messageSpreadSequence.length - 1;
+      currentSpreadIndex = Math.max(0, Math.min(currentSpreadIndex, lastSpreadIndex));
+      const currentSpread = messageSpreadSequence[currentSpreadIndex];
+      const leftPageIndex = currentSpread.leftPageIndex;
+      const rightPageIndex = currentSpread.rightPageIndex;
+      const previousPageExists = Number.isInteger(leftPageIndex);
+      const rightPageExists = Number.isInteger(rightPageIndex);
+      const rightTextPageExists = Boolean(
+        currentSpread.rightPage && currentSpread.rightPage.type === "text"
+      );
+      finalPhotoPickerAvailable = !finalPagePhoto &&
+        currentSpreadIndex === lastSpreadIndex &&
+        (leftPageIndex === lastPageIndex || rightPageIndex === lastPageIndex);
+      const leftPhoto = currentSpread.leftPhoto;
+      const rightPhoto = currentSpread.rightPhoto;
+      const leftPhotoIsVisible = Boolean(leftPhoto);
+      const rightPhotoIsVisible = Boolean(rightPhoto);
+      const pageHasPhoto = leftPhotoIsVisible || rightPhotoIsVisible;
+      const signatureIsVisible =
+        leftPageIndex === lastPageIndex || rightPageIndex === lastPageIndex;
+      const isFinalSignoff = previousPageExists && !rightTextPageExists && signatureIsVisible;
+      const signatureBelongsOnLeft =
+        previousPageExists && !rightTextPageExists && signatureIsVisible &&
+        (!mainPhotoImage || rightPhotoIsVisible);
+      messagePageIndex = rightPageExists
+        ? rightPageIndex
+        : previousPageExists
+          ? leftPageIndex
+          : 0;
+      messagePage.classList.toggle("is-continuation", messagePageIndex !== introTextPageIndex);
+      messagePage.classList.toggle("has-page-photo", rightPhotoIsVisible);
+      messagePage.classList.toggle("is-final-signoff", isFinalSignoff);
+      messagePage.classList.toggle("has-final-photo-picker", finalPhotoPickerAvailable);
+      signatureBlock.classList.toggle("is-hidden", !signatureIsVisible);
+      finalPageNote.hidden = !isFinalSignoff;
+      photoPageContent.parentElement.classList.toggle(
+        "is-continuation",
+        previousPageExists && leftPageIndex !== introTextPageIndex
+      );
+      photoPage.classList.toggle("has-page-photo", leftPhotoIsVisible);
+      photoPage.parentElement.classList.toggle("has-page-photo", pageHasPhoto);
+      photoPageContent.hidden = previousPageExists;
+      previousMessagePage.hidden = !previousPageExists;
+      leftPhotoFrame.hidden = !leftPhotoIsVisible;
+      rightPhotoFrame.hidden = !rightPhotoIsVisible;
+
+      const pageHeight = function (pageIndex) {
+        if (!Number.isInteger(pageIndex)) return continuationHeight;
+        return Math.min(
+          pageCapacity(pageIndex),
+          Math.max(0, textContentHeight - pageOffset(pageIndex))
+        );
+      };
+      const rightPageHeight = pageHeight(rightPageIndex);
+      const previousPageHeight = pageHeight(leftPageIndex);
+      if (signatureIsVisible) {
+        if (rightPageIndex === lastPageIndex) {
+          messageInput.style.minHeight = "0px";
+        } else if (leftPageIndex === lastPageIndex) {
+          previousMessageInput.style.minHeight = "0px";
+        }
+      }
+      if (rightPhotoIsVisible) messageInput.style.minHeight = "0px";
+      if (leftPhotoIsVisible) previousMessageInput.style.minHeight = "0px";
+      if (isFinalSignoff || rightPhotoIsVisible) messageInput.style.display = "none";
+      messageInput.insertAdjacentElement("afterend", rightPhotoFrame);
+      if (signatureBelongsOnLeft) {
+        previousMessagePage.insertBefore(finalPageNote, previousMessagePhotoPicker);
+        previousMessagePage.insertBefore(signatureBlock, previousMessagePhotoPicker);
+      } else {
+        messagePage.insertBefore(finalPageNote, closeButton);
+        messagePage.insertBefore(signatureBlock, closeButton);
+      }
+      previousMessagePage.insertBefore(leftPhotoFrame, previousMessagePhotoPicker);
+      const rightPageBoxHeight = rightPageHeight + paddingTop + basePaddingBottom;
+      messageInput.style.height = `${rightPageBoxHeight}px`;
+      previousMessageInput.style.height =
+        `${previousPageHeight + paddingTop + basePaddingBottom}px`;
+      previousMessageInput.style.flex = "none";
+      const introBelongsOnLeft = leftPageIndex === introTextPageIndex;
+      const introPage = introBelongsOnLeft ? previousMessagePage : messagePage;
+      const introTextarea = introBelongsOnLeft ? previousMessageInput : messageInput;
+      introPage.insertBefore(messageIntro, introTextarea);
+      if (!mainPhotoImage && leftPageIndex === 0) {
+        previousMessagePage.insertBefore(firstPagePhotoPicker, previousMessagePhotoPicker);
+      } else {
+        messagePage.insertBefore(firstPagePhotoPicker, messagePhotoPicker);
+      }
+      messageLabel.htmlFor = introTextarea.id;
+      previousMessageInput.setAttribute(
+        "aria-label",
+        leftPageIndex === 0 && !mainPhotoImage
+          ? "Edit your birthday message"
+          : "Edit the previous part of your message"
+      );
+
+      const photoPageStyle = getComputedStyle(photoPage);
+      const previousPageTop = previousPageExists
+        ? messageInput.getBoundingClientRect().top -
+          photoPage.getBoundingClientRect().top -
+          Number.parseFloat(photoPageStyle.paddingTop)
+        : 0;
+      previousMessagePage.style.paddingTop = `${Math.max(0, previousPageTop)}px`;
+
+      previousMessageInput.value = messageInput.value;
+      messageInput.style.visibility = rightPageExists ? "" : "hidden";
+      messageInput.setAttribute("aria-hidden", String(!rightPageExists || rightPhotoIsVisible));
+      messageInput.scrollTop = rightPageExists ? pageOffset(rightPageIndex) : 0;
+      if (previousPageExists) previousMessageInput.scrollTop = pageOffset(leftPageIndex);
+      const totalPages = pageCount + (mainPhotoImage ? 1 : 0);
+      const firstVisiblePage = currentSpreadIndex * 2 + 1;
+      const visiblePageCount = (mainPhotoImage && currentSpreadIndex === 0 ? 1 : 0) +
+        Number(previousPageExists) + Number(rightPageExists);
+      messagePageStatus.textContent = visiblePageCount === 1
+        ? `Page ${firstVisiblePage} of ${totalPages}`
+        : `Pages ${firstVisiblePage}-${firstVisiblePage + 1} of ${totalPages}`;
+      photoPageLabel.textContent = "A favorite memory";
+      previousMessagePageButton.disabled = messagePageIsTurning || currentSpreadIndex === 0;
+      nextMessagePageButton.disabled = messagePageIsTurning || currentSpreadIndex === lastSpreadIndex;
+      messagePage.setAttribute("aria-hidden", "false");
+      messagePage.setAttribute("aria-label", rightPhotoIsVisible
+        ? "Page with a photo"
+        : "Write your birthday message");
+      const cardCanBeEdited = canEditCard();
+      mainPhotoActions.hidden = !mainPhotoImage || !cardCanBeEdited;
+      if (mainPhotoImage) {
+        photoFrame.replaceChildren(mainPhotoImage, mainPhotoActions);
+        positionPhotoActions(photoFrame, mainPhotoImage, mainPhotoActions);
+      } else {
+        photoFrame.replaceChildren(photoPlaceholder);
+      }
+      leftPhotoActions.hidden = !leftPhotoIsVisible || !cardCanBeEdited;
+      rightPhotoActions.hidden = !rightPhotoIsVisible || !cardCanBeEdited;
+      if (leftPhotoIsVisible) renderPhotoGroup(leftPhotoFrame, leftPhoto, leftPageIndex, leftPhotoActions);
+      if (rightPhotoIsVisible) renderPhotoGroup(rightPhotoFrame, rightPhoto, rightPageIndex, rightPhotoActions);
+      const rightTextPage = finalPhotoPickerAvailable
+        ? lastPageIndex + 1
+        : Number.isInteger(rightPageIndex)
+          ? rightPageIndex
+          : leftPageIndex;
+      messagePhotoPicker.dataset.afterTextPage = String(
+        Number.isInteger(rightTextPage)
+          ? rightTextPage
+          : 0
+      );
+      messagePhotoPicker.dataset.photoSide = "right";
+      messagePhotoPicker.textContent = finalPhotoPickerAvailable
+        ? "Add photo to the last page"
+        : "Add photo to this page";
+      previousMessagePhotoPicker.dataset.afterTextPage = String(
+        Number.isInteger(leftPageIndex)
+          ? leftPageIndex
+          : 0
+      );
+      previousMessagePhotoPicker.dataset.photoSide = "left";
+      photoPage.setAttribute("aria-label", leftPhotoIsVisible
+        ? "Page with a photo"
+        : previousPageExists
+          ? leftPageIndex === 0 && !mainPhotoImage
+            ? "Write the first page of your message"
+            : "Edit the previous page of your message"
+          : "Photo side of the card");
+      photoPage.removeAttribute("aria-hidden");
+      signatureBlock.setAttribute("aria-hidden", String(!signatureIsVisible));
+      signatureInput.disabled = !cardCanBeEdited || !signatureIsVisible;
+      updateBirthdayVisibility();
+    }
+
+    function renderPhotoGroup(frame, photo, pageIndex, actions) {
+      photo.image.setAttribute("aria-label", "Photo added to page " + (pageIndex + 1));
+      actions.querySelector('[id^="replace-"]').setAttribute("aria-label", "Replace photo on page " + (pageIndex + 1));
+      actions.querySelector('[id^="remove-"]').setAttribute("aria-label", "Remove photo from page " + (pageIndex + 1));
+      frame.replaceChildren(photo.image, actions);
+      positionPhotoActions(frame, photo.image, actions);
+    }
+
+    function positionPhotoActions(frame, image, actions) {
+      const positionActions = function () {
+        const frameWidth = frame.clientWidth;
+        const frameHeight = frame.clientHeight;
+        const imageWidth = image.naturalWidth;
+        const imageHeight = image.naturalHeight;
+        if (!frameWidth || !frameHeight || !imageWidth || !imageHeight) return;
+
+        const imageRatio = imageWidth / imageHeight;
+        const frameRatio = frameWidth / frameHeight;
+        const renderedWidth = imageRatio > frameRatio
+          ? frameWidth
+          : frameHeight * imageRatio;
+        const renderedHeight = imageRatio > frameRatio
+          ? frameWidth / imageRatio
+          : frameHeight;
+        actions.style.top = `${(frameHeight - renderedHeight) / 2 + 8}px`;
+        actions.style.right = `${(frameWidth - renderedWidth) / 2 + 8}px`;
+      };
+      if (!image.complete) {
+        image.addEventListener("load", positionActions, { once: true });
+      }
+      positionActions();
+    }
+
+    function handleMessageInput(sourceInput) {
+      const selectionStart = sourceInput.selectionStart;
+      const selectionEnd = sourceInput.selectionEnd;
+      const selectionDirection = sourceInput.selectionDirection;
+      if (sourceInput !== messageInput) messageInput.value = sourceInput.value;
+      messageLabel.hidden = messageInput.value.trim() !== "";
+      updateMessagePagination(true, sourceInput);
+      if (sourceInput !== messageInput) {
+        sourceInput.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
+      }
+      updateMessagePagination(false);
+      updateBirthdayVisibility();
+    }
+
+    function changeMessagePage(direction) {
+      if (messagePageIsTurning) return;
+      photoToReplace = null;
+
+      const targetSpread = currentSpreadIndex + direction;
+      if (targetSpread < 0 || targetSpread >= messageSpreadSequence.length) return;
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        currentSpreadIndex = targetSpread;
+        updateMessagePagination(false);
+        return;
+      }
+
+      messagePageIsTurning = true;
+      cardInside.classList.add(direction > 0 ? "is-turning-forward" : "is-turning-backward");
+      updateMessagePagination(false);
+      messagePageTurnTimeouts.push(window.setTimeout(function () {
+        currentSpreadIndex = targetSpread;
+        updateMessagePagination(false);
+      }, 360));
+      messagePageTurnTimeouts.push(window.setTimeout(function () {
+        cardInside.classList.remove("is-turning-forward", "is-turning-backward");
+        messagePageIsTurning = false;
+        messagePageTurnTimeouts = [];
+        updateMessagePagination(false);
+      }, 720));
+    }
+
+    function cardFieldsAreComplete() {
+      return (
+        birthdayIsValid &&
+        recipientInput.value.trim() !== "" &&
+        messageInput.value.trim() !== "" &&
+        signatureInput.value.trim() !== ""
+      );
+    }
+
+    function canEditCard() {
+      return (!cardFieldsAreComplete() || isEditing) && !isSharedCard && !isSent;
+    }
+
+    function updateBirthdayVisibility() {
+      const cardFieldsComplete = cardFieldsAreComplete();
+      const cardIsReady = cardFieldsComplete && !isEditing;
+      const cardCanBeEdited = canEditCard();
+      const envelopeIsOpening = isEnvelopeOpen &&
+        !card.classList.contains("is-card-revealed");
+      const envelopeIsAtStart = isEnvelopeAtStart;
+
+      birthdayField.hidden = cardIsReady;
+      firstPagePhotoPicker.hidden = !cardCanBeEdited || Boolean(mainPhotoImage) ||
+        currentSpreadIndex !== 0 ||
+        hasPhotoOnPage(0);
+      messagePhotoPicker.hidden = !cardCanBeEdited ||
+        (!rightPageIsVisible() && !finalPhotoPickerAvailable) ||
+        hasPhotoOnPage(Number(messagePhotoPicker.dataset.afterTextPage));
+      previousMessagePhotoPicker.hidden = !cardCanBeEdited ||
+        previousMessagePage.hidden ||
+        (!mainPhotoImage && Number(previousMessagePhotoPicker.dataset.afterTextPage) === 0 &&
+          !hasPhotoOnPage(0)) ||
+        hasPhotoOnPage(Number(previousMessagePhotoPicker.dataset.afterTextPage));
+      coverFooter.classList.toggle("recipient-centered", cardIsReady);
+      card.classList.toggle("is-ready", cardIsReady);
+      card.classList.toggle("is-editing", isEditing);
+      [
+        recipientInput,
+        birthdayDayInput,
+        birthdayMonthInput,
+        birthdayYearInput,
+        envelopeColorInput,
+        envelopeFlapColorInput,
+        coverColorInput,
+        greetingInput,
+        celebrationInput,
+        cakeIconInput,
+        cakeImageInput,
+        removeCakeImageButton,
+        photoInput,
+        extraPhotoInput,
+        replaceMainPhotoButton,
+        removeMainPhotoButton,
+        replaceLeftPhotoButton,
+        replaceRightPhotoButton,
+        removeLeftPhotoButton,
+        removeRightPhotoButton
+      ].forEach(function (input) {
+        input.disabled = !cardCanBeEdited;
+      });
+      messageInput.readOnly = !cardCanBeEdited;
+      previousMessageInput.readOnly = !cardCanBeEdited;
+      signatureInput.readOnly = !cardCanBeEdited;
+      envelope.hidden = !cardIsReady || (!envelopeIsOpening && !envelopeIsAtStart);
+      envelopeRecipient.textContent = recipientInput.value.trim()
+        ? `To ${recipientInput.value.trim()}`
+        : "";
+      sendButton.hidden = !cardIsReady || envelopeIsOpening || envelopeIsAtStart || isSharedCard || isSent;
+      downloadButton.hidden = !cardIsReady || envelopeIsOpening || envelopeIsAtStart || isSharedCard;
+      editButton.hidden = !cardFieldsComplete || envelopeIsOpening || envelopeIsAtStart || isSharedCard || isSent || isEditing;
+      saveEditsButton.hidden = !isEditing || isSharedCard || isSent;
+    }
+
+    function hasPhotoOnPage(pageIndex) {
+      return Number.isInteger(pageIndex) && extraPhotoPages.some(function (page) {
+        return page.afterTextPage === pageIndex;
+      });
+    }
+
+    function rightPageIsVisible() {
+      return messageInput.getAttribute("aria-hidden") !== "true";
+    }
+
+    function updateAgeFromBirthday() {
+      if (birthdayAgeUpdateTimeout !== null) {
+        window.clearTimeout(birthdayAgeUpdateTimeout);
+        birthdayAgeUpdateTimeout = null;
+      }
+
+      const dayValue = birthdayDayInput.value;
+      const monthValue = birthdayMonthInput.value;
+      const yearValue = birthdayYearInput.value;
+      const hasAnyDatePart = dayValue !== "" || monthValue !== "" || yearValue !== "";
+      const dateIsComplete = /^\d{1,2}$/.test(dayValue) &&
+        /^\d{1,2}$/.test(monthValue) &&
+        /^\d{4}$/.test(yearValue);
+
+      birthdayYearInput.setCustomValidity("");
+      if (!hasAnyDatePart || !dateIsComplete) {
+        birthdayIsValid = false;
+        cakeAge.textContent = "";
+        updateBirthdayVisibility();
+        return;
+      }
+
+      const birthDay = Number(dayValue);
+      const birthMonth = Number(monthValue);
+      const birthYear = Number(yearValue);
+      const today = new Date();
+      const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const birthDate = new Date(0);
+      birthDate.setFullYear(birthYear, birthMonth - 1, birthDay);
+      birthDate.setHours(0, 0, 0, 0);
+
+      if (
+        birthMonth < 1 ||
+        birthMonth > 12 ||
+        birthDay < 1 ||
+        birthDate.getFullYear() !== birthYear ||
+        birthDate.getMonth() !== birthMonth - 1 ||
+        birthDate.getDate() !== birthDay
+      ) {
+        birthdayYearInput.setCustomValidity("Enter a real date in DD/MM/YYYY format.");
+        birthdayIsValid = false;
+        cakeAge.textContent = "";
+        birthdayYearInput.reportValidity();
+        updateBirthdayVisibility();
+        return;
+      }
+
+      if (birthDate > todayStart) {
+        birthdayYearInput.setCustomValidity("The date of birth cannot be in the future.");
+        birthdayIsValid = false;
+        cakeAge.textContent = "";
+        birthdayYearInput.reportValidity();
+        updateBirthdayVisibility();
+        return;
+      }
+
+      const birthdayThisYear = new Date(today.getFullYear(), birthMonth - 1, birthDay);
+      const ageStorageKey = `birthday-card-frozen-age-${birthYear}-${birthMonth}-${birthDay}`;
+      let frozenAge = null;
+      if (!birthdayAgeStorageUnavailable) {
+        try {
+          frozenAge = window.localStorage.getItem(ageStorageKey);
+        } catch (error) {
+          birthdayAgeStorageUnavailable = true;
+          console.error("Could not read the saved birthday age.", error);
+        }
+      }
+
+      if (frozenAge !== null && /^\d+$/.test(frozenAge)) {
+        cakeAge.textContent = frozenAge;
+      } else {
+        const birthdayHasPassed = todayStart >= birthdayThisYear;
+        const age = today.getFullYear() - birthYear + (birthdayHasPassed ? 1 : 0);
+        cakeAge.textContent = String(age);
+
+        if (birthdayHasPassed && !birthdayAgeStorageUnavailable) {
+          try {
+            window.localStorage.setItem(ageStorageKey, String(age));
+          } catch (error) {
+            birthdayAgeStorageUnavailable = true;
+            console.error("Could not save the birthday age permanently.", error);
+          }
+        } else if (!birthdayHasPassed) {
+          birthdayAgeUpdateTimeout = window.setTimeout(
+            updateAgeFromBirthday,
+            Math.max(1000, birthdayThisYear.getTime() - Date.now())
+          );
+        }
+      }
+
+      birthdayIsValid = true;
+      updateBirthdayVisibility();
+    }
+
+    function handleBirthdayPartInput(input, nextInput) {
+      input.value = input.value.replace(/[^0-9]/g, "").slice(0, input.maxLength);
+      updateAgeFromBirthday();
+      if (input.value.length === input.maxLength && nextInput) nextInput.focus();
+    }
+
+    function setCardOpen(isOpen) {
+      card.classList.toggle("is-open", isOpen);
+      openButton.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            updateMessagePagination(false);
+          });
+        });
+        if (document.fonts && document.fonts.status === "loading") {
+          document.fonts.ready.then(function () {
+            if (card.classList.contains("is-open")) updateMessagePagination(false);
+          });
+        }
+      }
+    }
+
+    function applyCardColors() {
+      card.style.setProperty("--envelope-color", envelopeColorInput.value);
+      card.style.setProperty("--envelope-flap-color", envelopeFlapColorInput.value);
+      card.style.setProperty("--cover-color", coverColorInput.value);
+    }
+
+    function applyCardText() {
+      const greeting = greetingInput.value;
+      birthdayTitle.textContent = greeting;
+      messageGreeting.textContent = greeting;
+      envelopeGreeting.textContent = greeting;
+      celebrationLine.textContent = celebrationInput.value;
+      document.title = greeting.trim() || "Birthday Card";
+    }
+
+    function applyCakeIcon() {
+      envelopeIcons.forEach(function (icon) {
+        icon.textContent = cakeIconInput.value;
+      });
+    }
+
+    function setCakeImage(image, source) {
+      cakeImage = image;
+      if (source) {
+        cakeImageElement.src = source;
+        cakeImageElement.hidden = false;
+        cake.classList.add("has-custom-image");
+        cake.setAttribute("aria-label", "Imagen personalizada de cumpleaños");
+        removeCakeImageButton.hidden = false;
+      } else {
+        cakeImageElement.removeAttribute("src");
+        cakeImageElement.hidden = true;
+        cake.classList.remove("has-custom-image");
+        cake.setAttribute("aria-label", "A decorated three-tier birthday cake with cherries and a lit candle");
+        removeCakeImageButton.hidden = true;
+      }
+    }
+
+    function removeCakeImage() {
+      if (cakeImageUrl) {
+        URL.revokeObjectURL(cakeImageUrl);
+        cakeImageUrl = null;
+      }
+      setCakeImage(null, null);
+      cakeImageInput.value = "";
+      cakeImageStatus.textContent = "Imagen personalizada quitada. Guarda los cambios para conservarla.";
+    }
+
+    function editCard() {
+      if (isSharedCard || isSent) return;
+      isEditing = true;
+      isEnvelopeOpen = false;
+      isEnvelopeAtStart = false;
+      card.classList.remove("is-envelope-open", "is-card-revealed", "is-envelope-at-start");
+      setCardOpen(false);
+      openButton.textContent = "Abrir tarjeta";
+      editStatus.hidden = true;
+      editStatus.textContent = "";
+      updateMessagePagination(false);
+      updateBirthdayVisibility();
+      recipientInput.focus({ preventScroll: true });
+    }
+
+    async function saveCardEdits() {
+      if (!cardFieldsAreComplete()) {
+        editStatus.hidden = false;
+        editStatus.textContent = "Completa todos los campos antes de continuar.";
+        return;
+      }
+
+      saveEditsButton.disabled = true;
+      editStatus.hidden = false;
+      editStatus.textContent = "Guardando cambios...";
+      try {
+        const data = await createCardData();
+        window.localStorage.setItem(savedCardStorageKey, JSON.stringify(data));
+        isEditing = false;
+        editStatus.textContent = "Cambios guardados en este dispositivo.";
+        updateBirthdayVisibility();
+      } catch (error) {
+        console.error("Could not save the birthday card edits.", error);
+        editStatus.hidden = false;
+        editStatus.textContent = error instanceof Error
+          ? `No se pudieron guardar los cambios: ${error.message}`
+          : "No se pudieron guardar los cambios.";
+      } finally {
+        saveEditsButton.disabled = false;
+      }
+    }
+
+    function encodeCardData(data) {
+      const bytes = new TextEncoder().encode(JSON.stringify(data));
+      let binary = "";
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(offset, offset + 0x8000));
+      }
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    }
+
+    function decodeCardData(encoded) {
+      const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+      const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) {
+        bytes[index] = binary.charCodeAt(index);
+      }
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function getCompressedPhoto(image) {
+      image = image || mainPhotoImage;
+      if (!image) {
+        return Promise.reject(new Error("No se pudo leer la foto de la carta."));
+      }
+      if (!image.complete) {
+        return new Promise(function (resolve, reject) {
+          image.addEventListener("load", function () {
+            resolve(getCompressedPhoto(image));
+          }, { once: true });
+          image.addEventListener("error", function () {
+            reject(new Error("No se pudo leer la foto de la carta."));
+          }, { once: true });
+        });
+      }
+      if (!image.naturalWidth) return Promise.reject(new Error("No se pudo leer la foto de la carta."));
+
+      const scale = Math.min(1, 1200 / image.naturalWidth, 1200 / image.naturalHeight);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) return Promise.reject(new Error("No se pudo preparar la foto."));
+      context.fillStyle = "#fffdf9";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return Promise.resolve(canvas.toDataURL("image/jpeg", 0.76));
+    }
+
+    function disableCardEditing() {
+      [
+        recipientInput,
+        birthdayDayInput,
+        birthdayMonthInput,
+        birthdayYearInput,
+        messageInput,
+        previousMessageInput,
+        signatureInput,
+        envelopeColorInput,
+        envelopeFlapColorInput,
+        coverColorInput,
+        greetingInput,
+        celebrationInput,
+        cakeIconInput,
+        cakeImageInput,
+        removeCakeImageButton,
+        photoInput,
+        extraPhotoInput,
+      ].forEach(function (input) {
+        input.disabled = true;
+      });
+      firstPagePhotoPicker.hidden = true;
+      messagePhotoPicker.hidden = true;
+      previousMessagePhotoPicker.hidden = true;
+      mainPhotoActions.hidden = true;
+      leftPhotoActions.hidden = true;
+      rightPhotoActions.hidden = true;
+    }
+
+    function showShareError(message) {
+      sharePanel.hidden = false;
+      shareLinkInput.value = "";
+      shareStatus.textContent = message;
+    }
+
+    async function createCardData() {
+      return {
+        version: 1,
+        recipient: recipientInput.value.trim(),
+        envelopeColor: envelopeColorInput.value,
+        envelopeFlapColor: envelopeFlapColorInput.value,
+        coverColor: coverColorInput.value,
+        greeting: greetingInput.value,
+        celebration: celebrationInput.value,
+        cakeIcon: cakeIconInput.value,
+        cakeImage: cakeImage ? await getCompressedPhoto(cakeImage) : null,
+        day: birthdayDayInput.value,
+        month: birthdayMonthInput.value,
+        year: birthdayYearInput.value,
+        photo: mainPhotoImage ? await getCompressedPhoto(mainPhotoImage) : null,
+        photos: await Promise.all(extraPhotoPages.map(async function (page) {
+          return {
+            photo: await getCompressedPhoto(page.image),
+            afterTextPage: page.afterTextPage,
+            side: page.side,
+            isFinalPage: Boolean(page.isFinalPage)
+          };
+        })),
+        message: messageInput.value,
+        signature: signatureInput.value.trim()
+      };
+    }
+
+    function getRecipientSlug() {
+      return recipientInput.value.trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+    }
+
+    async function createStandaloneFile() {
+      const data = await createCardData();
+      const snapshot = document.documentElement.cloneNode(true);
+      const snapshotCard = snapshot.querySelector("#birthday-card");
+      if (!snapshot.querySelector("#main-photo-actions")) {
+        snapshot.querySelector("#photo-frame").append(mainPhotoActions.cloneNode(true));
+      }
+      ["is-open", "is-envelope-open", "is-card-revealed", "is-envelope-at-start", "is-editing", "is-shared", "is-sent"].forEach(function (className) {
+        snapshotCard.classList.remove(className);
+      });
+      snapshotCard.classList.add("is-ready");
+      snapshot.querySelector("#envelope").hidden = true;
+
+      const snapshotOpenButton = snapshot.querySelector("#open-card");
+      snapshotOpenButton.hidden = false;
+      snapshotOpenButton.disabled = false;
+      snapshotOpenButton.textContent = "Abrir tarjeta";
+      snapshotOpenButton.setAttribute("aria-expanded", "false");
+      snapshot.querySelector("#share-panel").hidden = true;
+      snapshot.querySelector("#download-status").hidden = true;
+      snapshot.querySelector("#edit-status").hidden = true;
+      snapshot.querySelectorAll(".photo-frame-actions").forEach(function (actions) {
+        actions.hidden = true;
+      });
+      snapshot.querySelector("#first-page-photo-picker").hidden = true;
+      snapshot.querySelector("#message-photo-picker").hidden = true;
+      snapshot.querySelector("#previous-message-photo-picker").hidden = true;
+      snapshot.querySelector("#photo-page-content").hidden = !data.photo;
+
+      const marker = "const embeddedCardData = null;";
+      const html = `<!doctype html>\n${snapshot.outerHTML}`;
+      if (!html.includes(marker)) {
+        throw new Error("No se pudo preparar el archivo de la carta.");
+      }
+
+      const safeData = JSON.stringify(data).replace(/</g, "\\u003c");
+      const standaloneHtml = html.replace(marker, `const embeddedCardData = ${safeData};`);
+      const recipientSlug = getRecipientSlug();
+      return new File(
+        [standaloneHtml],
+        `carta${recipientSlug ? `-${recipientSlug}` : ""}.html`,
+        { type: "text/html;charset=utf-8" }
+      );
+    }
+
+    function downloadStandaloneFile(file) {
+      const fileUrl = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = fileUrl;
+      link.download = file.name;
+      link.click();
+      window.setTimeout(function () {
+        URL.revokeObjectURL(fileUrl);
+      }, 1000);
+    }
+
+    async function sendCard() {
+      if (isSent) return;
+      const localHosts = ["localhost", "127.0.0.1", "[::1]"];
+      if (window.location.protocol === "file:" || localHosts.includes(window.location.hostname)) {
+        sendButton.disabled = true;
+        downloadStatus.hidden = false;
+        downloadStatus.textContent = "Preparando el archivo para compartir...";
+        try {
+          const file = await createStandaloneFile();
+          const canShareFile = typeof navigator.share === "function" &&
+            typeof navigator.canShare === "function" &&
+            navigator.canShare({ files: [file] });
+          if (canShareFile) {
+            await navigator.share({
+              files: [file],
+              title: `Carta de cumpleaños para ${recipientInput.value.trim()}`,
+              text: "Te envío una carta de cumpleaños."
+            });
+            downloadStatus.textContent = "La carta se compartió correctamente.";
+          } else {
+            downloadStandaloneFile(file);
+            downloadStatus.textContent = "Este navegador no permite compartir archivos directamente. Se descargó la carta para que puedas adjuntarla.";
+          }
+        } catch (error) {
+          downloadStatus.textContent = error instanceof Error && error.name === "AbortError"
+            ? "Se canceló el envío. Puedes intentarlo de nuevo o descargar la carta."
+            : error instanceof Error
+              ? error.message
+              : "No se pudo compartir la carta.";
+        } finally {
+          sendButton.disabled = false;
+        }
+        return;
+      }
+
+      sendButton.disabled = true;
+      sharePanel.hidden = false;
+      shareStatus.textContent = "Preparando el enlace...";
+      try {
+        const data = await createCardData();
+        const link = `${window.location.href.split("#")[0]}#card=${encodeCardData(data)}`;
+        if (link.length > 1800000) {
+          throw new Error("Las fotos hacen que el enlace sea demasiado grande. Prueba con fotos más pequeñas.");
+        }
+
+        shareLinkInput.value = link;
+        shareStatus.textContent = "Enlace listo y sin caducidad mientras la página siga publicada en esta dirección. Cualquiera que tenga el enlace podrá verla.";
+        isSent = true;
+        card.classList.add("is-sent");
+        disableCardEditing();
+      } catch (error) {
+        shareStatus.textContent = error instanceof Error
+          ? error.message
+          : "No se pudo crear el enlace de la carta.";
+      } finally {
+        sendButton.disabled = false;
+      }
+    }
+
+    async function downloadCard() {
+      downloadButton.disabled = true;
+      downloadStatus.hidden = false;
+      downloadStatus.textContent = "Preparando el archivo...";
+      try {
+        const file = await createStandaloneFile();
+        downloadStandaloneFile(file);
+        downloadStatus.textContent = "Archivo descargado. Adjunta este HTML en WhatsApp o correo; la otra persona podrá abrir la carta sin conexión.";
+      } catch (error) {
+        downloadStatus.textContent = error instanceof Error
+          ? error.message
+          : "No se pudo descargar la carta.";
+      } finally {
+        downloadButton.disabled = false;
+      }
+    }
+
+    function cardDataIsValid(data) {
+      if (!data || typeof data !== "object") return false;
+      const hasMainPhoto = typeof data.photo === "string" && data.photo.startsWith("data:image/");
+      return Boolean(
+        data.version === 1 &&
+        typeof data.recipient === "string" &&
+        typeof data.day === "string" &&
+        typeof data.month === "string" &&
+        typeof data.year === "string" &&
+        typeof data.message === "string" &&
+        typeof data.signature === "string" &&
+        (data.envelopeColor === undefined || /^#[0-9a-f]{6}$/i.test(data.envelopeColor)) &&
+        (data.envelopeFlapColor === undefined || /^#[0-9a-f]{6}$/i.test(data.envelopeFlapColor)) &&
+        (data.coverColor === undefined || /^#[0-9a-f]{6}$/i.test(data.coverColor)) &&
+        (data.letterColor === undefined || /^#[0-9a-f]{6}$/i.test(data.letterColor)) &&
+        (data.greeting === undefined || typeof data.greeting === "string") &&
+        (data.celebration === undefined || typeof data.celebration === "string") &&
+        (data.cakeIcon === undefined || (typeof data.cakeIcon === "string" && data.cakeIcon.length <= 12)) &&
+        (data.cakeImage === undefined || data.cakeImage === null ||
+          (typeof data.cakeImage === "string" && data.cakeImage.startsWith("data:image/"))) &&
+        (data.photo === undefined || data.photo === null || hasMainPhoto) &&
+        (data.photos === undefined || (
+          Array.isArray(data.photos) &&
+          data.photos.every(function (page) {
+            const hasInsertionPoint = Number.isInteger(page && page.afterTextPage) ||
+              Number.isInteger(page && page.afterTextSpread);
+            return page &&
+              typeof page.photo === "string" &&
+              page.photo.startsWith("data:image/") &&
+              hasInsertionPoint &&
+              !(Number.isInteger(page.afterTextPage) && page.afterTextPage < 0) &&
+              !(Number.isInteger(page.afterTextSpread) && page.afterTextSpread < 0) &&
+              (page.side === undefined || page.side === "left" || page.side === "right") &&
+              (page.isFinalPage === undefined || typeof page.isFinalPage === "boolean");
+          })
+        )) &&
+        (data.extraPhotos === undefined || (
+          Array.isArray(data.extraPhotos) &&
+          data.extraPhotos.every(function (photo) {
+            return typeof photo === "string" && photo.startsWith("data:image/");
+          })
+        ))
+      );
+    }
+
+    function restoreCardData(data, isShared) {
+      isEnvelopeOpen = false;
+      isEnvelopeAtStart = isShared;
+      card.classList.remove("is-envelope-open", "is-card-revealed", "is-envelope-at-start");
+      if (isEnvelopeAtStart) card.classList.add("is-envelope-at-start");
+      recipientInput.value = data.recipient;
+      envelopeColorInput.value = data.envelopeColor || defaultEnvelopeColor;
+      envelopeFlapColorInput.value = data.envelopeFlapColor || defaultEnvelopeFlapColor;
+      coverColorInput.value = data.coverColor || data.letterColor || defaultCoverColor;
+      applyCardColors();
+      greetingInput.value = data.greeting === undefined ? defaultGreeting : data.greeting;
+      celebrationInput.value = data.celebration === undefined ? defaultCelebration : data.celebration;
+      cakeIconInput.value = data.cakeIcon === undefined ? defaultCakeIcon : data.cakeIcon;
+      applyCakeIcon();
+      if (cakeImageUrl) {
+        URL.revokeObjectURL(cakeImageUrl);
+        cakeImageUrl = null;
+      }
+      if (typeof data.cakeImage === "string" && data.cakeImage.startsWith("data:image/")) {
+        const image = new Image();
+        image.src = data.cakeImage;
+        setCakeImage(image, data.cakeImage);
+      } else {
+        setCakeImage(null, null);
+      }
+      applyCardText();
+      birthdayDayInput.value = data.day;
+      birthdayMonthInput.value = data.month;
+      birthdayYearInput.value = data.year;
+      messageInput.value = data.message;
+      signatureInput.value = data.signature;
+      messageInput.readOnly = isShared;
+      previousMessageInput.readOnly = isShared;
+      if (typeof data.photo === "string" && data.photo.startsWith("data:image/")) {
+        const image = document.createElement("img");
+        image.alt = "Foto incluida en la carta";
+        mainPhotoImage = image;
+        image.src = data.photo;
+      } else {
+        mainPhotoImage = null;
+      }
+
+      const savedPages = data.photos || (data.extraPhotos || []).map(function (photo) {
+        return { photo: photo, afterTextPage: 0 };
+      });
+      const loadedPhotoPages = new Set();
+      extraPhotoPages = savedPages.reduce(function (pages, page, index) {
+        const afterTextPage = Number.isInteger(page.afterTextPage)
+          ? page.afterTextPage
+          : Number.isInteger(page.afterTextSpread)
+            ? page.afterTextSpread === 0 ? 0 : page.afterTextSpread * 2
+            : 0;
+        if (loadedPhotoPages.has(afterTextPage)) return pages;
+        loadedPhotoPages.add(afterTextPage);
+        const extraImage = document.createElement("img");
+        extraImage.src = page.photo;
+        extraImage.alt = `Foto adicional ${index + 1} de la carta`;
+        pages.push({
+          image: extraImage,
+          url: null,
+          afterTextPage: afterTextPage,
+          side: page.side || (index % 2 === 0 ? "left" : "right"),
+          isFinalPage: page.isFinalPage === true
+        });
+        return pages;
+      }, []);
+
+      if (isShared) {
+        isSharedCard = true;
+        card.classList.add("is-shared");
+        openButton.textContent = "Abrir sobre";
+        openButton.hidden = false;
+        sendButton.hidden = true;
+        disableCardEditing();
+      }
+      messageLabel.hidden = isShared || messageInput.value.trim() !== "";
+      updateAgeFromBirthday();
+      updateMessagePagination(false);
+      updateBirthdayVisibility();
+    }
+
+    function loadSavedCardEdits() {
+      if (embeddedCardData || window.location.hash.startsWith("#card=")) return;
+      try {
+        const savedData = window.localStorage.getItem(savedCardStorageKey);
+        if (savedData === null) return;
+        const data = JSON.parse(savedData);
+        if (!cardDataIsValid(data)) {
+          throw new Error("Los cambios guardados no son válidos.");
+        }
+        restoreCardData(data, false);
+      } catch (error) {
+        console.error("Could not load the saved birthday card edits.", error);
+        editStatus.hidden = false;
+        editStatus.textContent = error instanceof Error
+          ? `No se pudieron cargar los cambios guardados: ${error.message}`
+          : "No se pudieron cargar los cambios guardados.";
+      }
+    }
+
+    function loadSharedCard() {
+      const match = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
+      if (!embeddedCardData && !match) return;
+
+      try {
+        const data = embeddedCardData || decodeCardData(match[1]);
+        if (!cardDataIsValid(data)) {
+          throw new Error("El enlace de la carta no es válido.");
+        }
+
+        restoreCardData(data, true);
+      } catch (error) {
+        showShareError(error instanceof Error ? error.message : "No se pudo abrir esta carta.");
+      }
+    }
+
+    openButton.addEventListener("click", function () {
+      if (card.classList.contains("is-ready") && !isEnvelopeOpen) {
+        isEnvelopeOpen = true;
+        isEnvelopeAtStart = false;
+        card.classList.remove("is-envelope-at-start");
+        card.classList.add("is-envelope-open");
+        openButton.textContent = "Abrir tarjeta";
+        updateBirthdayVisibility();
+        openButton.disabled = true;
+        const revealDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? 0
+          : 2250;
+        window.setTimeout(function () {
+          envelope.hidden = true;
+          card.classList.add("is-card-revealed");
+          updateBirthdayVisibility();
+          openButton.disabled = false;
+          openButton.focus();
+        }, revealDuration);
+        return;
+      }
+
+      setCardOpen(true);
+      closeButton.focus();
+    });
+
+    sendButton.addEventListener("click", sendCard);
+    downloadButton.addEventListener("click", downloadCard);
+    editButton.addEventListener("click", editCard);
+    saveEditsButton.addEventListener("click", saveCardEdits);
+    copyLinkButton.addEventListener("click", async function () {
+      if (!shareLinkInput.value) return;
+      try {
+        await navigator.clipboard.writeText(shareLinkInput.value);
+        shareStatus.textContent = "Enlace copiado. Ya puedes compartirlo.";
+      } catch (error) {
+        shareLinkInput.focus();
+        shareLinkInput.select();
+        shareStatus.textContent = "No se pudo copiar automáticamente. Selecciona y copia el enlace.";
+      }
+    });
+
+    closeButton.addEventListener("click", function () {
+      messagePageTurnTimeouts.forEach(function (timeoutId) {
+        window.clearTimeout(timeoutId);
+      });
+      messagePageTurnTimeouts = [];
+      messagePageIsTurning = false;
+      messagePageIndex = 0;
+      currentSpreadIndex = 0;
+      cardInside.classList.remove("is-turning-forward", "is-turning-backward");
+      updateMessagePagination(false);
+      setCardOpen(false);
+      if (isEnvelopeOpen) {
+        isEnvelopeOpen = false;
+        isEnvelopeAtStart = true;
+        card.classList.remove("is-envelope-open", "is-card-revealed");
+        card.classList.add("is-envelope-at-start");
+        updateBirthdayVisibility();
+        openButton.textContent = "Abrir sobre";
+      }
+      openButton.focus();
+    });
+
+    birthdayDayInput.addEventListener("input", function () {
+      handleBirthdayPartInput(birthdayDayInput, birthdayMonthInput);
+    });
+    birthdayMonthInput.addEventListener("input", function () {
+      handleBirthdayPartInput(birthdayMonthInput, birthdayYearInput);
+    });
+    birthdayYearInput.addEventListener("input", function () {
+      handleBirthdayPartInput(birthdayYearInput, null);
+    });
+    recipientInput.addEventListener("input", updateBirthdayVisibility);
+    messageInput.addEventListener("input", function () {
+      handleMessageInput(messageInput);
+    });
+    previousMessageInput.addEventListener("input", function () {
+      handleMessageInput(previousMessageInput);
+    });
+    signatureInput.addEventListener("input", updateBirthdayVisibility);
+    envelopeColorInput.addEventListener("input", applyCardColors);
+    envelopeFlapColorInput.addEventListener("input", applyCardColors);
+    coverColorInput.addEventListener("input", applyCardColors);
+    greetingInput.addEventListener("input", applyCardText);
+    celebrationInput.addEventListener("input", applyCardText);
+    cakeIconInput.addEventListener("input", applyCakeIcon);
+    removeCakeImageButton.addEventListener("click", removeCakeImage);
+    cakeImageInput.addEventListener("change", function () {
+      const file = cakeImageInput.files && cakeImageInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        cakeImageStatus.textContent = "Selecciona un archivo de imagen válido.";
+        cakeImageInput.value = "";
+        return;
+      }
+
+      const nextUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.addEventListener("load", function () {
+        if (cakeImageUrl) URL.revokeObjectURL(cakeImageUrl);
+        cakeImageUrl = nextUrl;
+        setCakeImage(image, nextUrl);
+        cakeImageStatus.textContent = "Imagen aplicada. Guarda los cambios para conservarla.";
+        cakeImageInput.value = "";
+      }, { once: true });
+      image.addEventListener("error", function () {
+        URL.revokeObjectURL(nextUrl);
+        cakeImageStatus.textContent = "No se pudo cargar esa imagen. Prueba con otro archivo.";
+        cakeImageInput.value = "";
+      }, { once: true });
+      image.src = nextUrl;
+    });
+    previousMessagePageButton.addEventListener("click", function () {
+      changeMessagePage(-1);
+    });
+    nextMessagePageButton.addEventListener("click", function () {
+      changeMessagePage(1);
+    });
+    removeLeftPhotoButton.addEventListener("click", function () {
+      const currentSpread = messageSpreadSequence[currentSpreadIndex];
+      const photo = currentSpread && currentSpread.leftPhoto;
+      if (photo) removePhoto(photo);
+    });
+    removeRightPhotoButton.addEventListener("click", function () {
+      const currentSpread = messageSpreadSequence[currentSpreadIndex];
+      const photo = currentSpread && currentSpread.rightPhoto;
+      if (photo) removePhoto(photo);
+    });
+    replaceMainPhotoButton.addEventListener("click", function () {
+      if (!photoInput.disabled) photoInput.click();
+    });
+    removeMainPhotoButton.addEventListener("click", removeMainPhoto);
+    replaceLeftPhotoButton.addEventListener("click", function () {
+      const currentSpread = messageSpreadSequence[currentSpreadIndex];
+      const photo = currentSpread && currentSpread.leftPhoto;
+      if (photo) beginReplacingPhoto(photo, "left");
+    });
+    replaceRightPhotoButton.addEventListener("click", function () {
+      const currentSpread = messageSpreadSequence[currentSpreadIndex];
+      const photo = currentSpread && currentSpread.rightPhoto;
+      if (photo) beginReplacingPhoto(photo, "right");
+    });
+    window.addEventListener("resize", function () {
+      requestAnimationFrame(function () {
+        updateMessagePagination(false);
+      });
+    });
+
+    photoInput.addEventListener("change", function () {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) {
+        updateBirthdayVisibility();
+        return;
+      }
+
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photoUrl = URL.createObjectURL(file);
+
+      const image = document.createElement("img");
+      image.alt = "Your chosen birthday photo";
+      mainPhotoImage = image;
+      image.src = photoUrl;
+      photoInput.value = "";
+      updateMessagePagination(false);
+      updateBirthdayVisibility();
+    });
+
+    extraPhotoInput.addEventListener("change", function () {
+      const replacementTarget = photoToReplace;
+      photoToReplace = null;
+      const file = extraPhotoInput.files && extraPhotoInput.files[0];
+      if (!file) {
+        extraPhotoInput.value = "";
+        return;
+      }
+
+      const afterTextPage = replacementTarget
+        ? replacementTarget.afterTextPage
+        : pendingPhotoAfterTextPage;
+      const side = replacementTarget ? replacementTarget.side : pendingPhotoSide;
+      const isFinalPage = replacementTarget
+        ? Boolean(replacementTarget.isFinalPage)
+        : pendingPhotoIsFinalPage;
+      const replacementIndex = replacementTarget
+        ? extraPhotoPages.indexOf(replacementTarget)
+        : -1;
+      if (
+        (replacementTarget && replacementIndex < 0) ||
+        (!replacementTarget && hasPhotoOnPage(afterTextPage))
+      ) {
+        extraPhotoInput.value = "";
+        return;
+      }
+
+      const url = URL.createObjectURL(file);
+      const image = document.createElement("img");
+      image.src = url;
+      image.alt = `Photo added to page ${afterTextPage + 1}`;
+      const newPage = {
+        image: image,
+        url: url,
+        afterTextPage: afterTextPage,
+        side: side,
+        isFinalPage: isFinalPage
+      };
+      pendingPhotoIsFinalPage = false;
+      if (replacementTarget) {
+        if (replacementTarget.url) URL.revokeObjectURL(replacementTarget.url);
+        extraPhotoPages.splice(replacementIndex, 1, newPage);
+      } else {
+        let insertionIndex = extraPhotoPages.length;
+        extraPhotoPages.forEach(function (page, index) {
+          if (page.afterTextPage <= afterTextPage) insertionIndex = index + 1;
+        });
+        extraPhotoPages.splice(insertionIndex, 0, newPage);
+      }
+      extraPhotoInput.value = "";
+      updateMessagePagination(false);
+      const insertedSpreadIndex = messageSpreadSequence.findIndex(function (spread) {
+        return spread.leftPhoto === newPage || spread.rightPhoto === newPage;
+      });
+      if (insertedSpreadIndex >= 0 && insertedSpreadIndex !== currentSpreadIndex) {
+        currentSpreadIndex = insertedSpreadIndex;
+        updateMessagePagination(false);
+      }
+      updateBirthdayVisibility();
+    });
+
+    function removePhoto(photo) {
+      if (isSharedCard || isSent) return;
+      const photoIndex = extraPhotoPages.indexOf(photo);
+      if (photoIndex < 0) return;
+      const removedPhoto = extraPhotoPages.splice(photoIndex, 1)[0];
+      if (removedPhoto.url) URL.revokeObjectURL(removedPhoto.url);
+      updateMessagePagination(false);
+      updateBirthdayVisibility();
+    }
+
+    function beginReplacingPhoto(photo, side) {
+      if (isSharedCard || isSent || extraPhotoInput.disabled) return;
+      photoToReplace = photo;
+      pendingPhotoAfterTextPage = photo.afterTextPage;
+      pendingPhotoSide = side;
+      pendingPhotoIsFinalPage = Boolean(photo.isFinalPage);
+      extraPhotoInput.click();
+    }
+
+    function removeMainPhoto() {
+      if (isSharedCard || isSent || !mainPhotoImage) return;
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photoUrl = null;
+      mainPhotoImage = null;
+      photoInput.value = "";
+      updateMessagePagination(false);
+      updateBirthdayVisibility();
+    }
+
+    [messagePhotoPicker, previousMessagePhotoPicker].forEach(function (picker) {
+      picker.addEventListener("click", function () {
+        photoToReplace = null;
+        pendingPhotoIsFinalPage = picker === messagePhotoPicker && finalPhotoPickerAvailable;
+        const selectedPage = Number(picker.dataset.afterTextPage);
+        if (Number.isInteger(selectedPage) && selectedPage >= 0) {
+          pendingPhotoAfterTextPage = selectedPage;
+        }
+        const selectedSide = picker.dataset.photoSide;
+        if (selectedSide === "left" || selectedSide === "right") {
+          pendingPhotoSide = selectedSide;
+        }
+      });
+    });
+
+    loadSavedCardEdits();
+    loadSharedCard();
+  </script>
+</body>
+</html>
