@@ -19,8 +19,7 @@
     }
 
     * { box-sizing: border-box; }
-
-    body {
+ body {
       min-height: 100vh;
       margin: 0;
       display: grid;
@@ -56,6 +55,7 @@
       visibility: visible;
       opacity: 1;
       min-height: 500px;
+      height: 500px;
       overflow: hidden;
       border: 1px solid #f2d9d4;
       border-radius: 18px;
@@ -1394,17 +1394,44 @@
     }
 
     @media (max-width: 600px) {
-      body { padding: 0; }
+      body {
+        padding: 0;
+        place-items: start center;
+      }
+      .card.is-open {
+        perspective: none;
+        filter: none;
+      }
+      .card.is-open .inside { transform-style: flat; }
       .card, .inside { min-height: 460px; }
       .inside-page { padding: 20px 14px; }
+      .inside { grid-template-columns: minmax(0, 1fr); }
+      .card.is-open .inside { height: 1000px; min-height: 1000px; }
+      .card.is-open .inside-page { min-height: 500px; }
+      .photo-page::after {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        border-right: 0;
+        border-bottom: 1px dashed #e8c9c4;
+      }
+      .page-turn-sheet { display: none; }
       .photo-page { padding-bottom: 70px; }
       .message-page { padding-bottom: 70px; }
       .message-input { min-height: 100px; }
       .message-navigation,
       .inside.has-page-photo .message-navigation {
+        position: fixed;
         right: 12px;
         bottom: 12px;
         left: 12px;
+      }
+      .message-page .close-card,
+      .message-page.is-continuation .close-card {
+        position: fixed;
+        right: 14px;
+        bottom: 62px;
       }
       .message-navigation button {
         width: 44px;
@@ -2123,7 +2150,8 @@
       );
 
       const photoPageStyle = getComputedStyle(photoPage);
-      const previousPageTop = previousPageExists
+      const previousPageTop = previousPageExists &&
+        !window.matchMedia("(max-width: 600px)").matches
         ? messageInput.getBoundingClientRect().top -
           photoPage.getBoundingClientRect().top -
           Number.parseFloat(photoPageStyle.paddingTop)
@@ -2687,6 +2715,26 @@
       if (!snapshot.querySelector("#main-photo-actions")) {
         snapshot.querySelector("#photo-frame").append(mainPhotoActions.cloneNode(true));
       }
+      snapshot.querySelector("#card-inside").classList.remove(
+        "has-page-photo",
+        "is-turning-forward",
+        "is-turning-backward"
+      );
+      snapshot.querySelector(".photo-page").classList.remove("is-continuation", "has-page-photo");
+      snapshot.querySelector(".message-page").classList.remove(
+        "is-continuation",
+        "is-final-signoff",
+        "has-page-photo",
+        "has-final-photo-picker"
+      );
+      snapshot.querySelector("#signature-block").classList.remove("is-hidden");
+      [
+        "#message-input",
+        "#previous-message-input",
+        "#message-previous-page"
+      ].forEach(function (selector) {
+        snapshot.querySelector(selector).removeAttribute("style");
+      });
       ["is-open", "is-envelope-open", "is-card-revealed", "is-envelope-at-start", "is-editing", "is-shared", "is-sent"].forEach(function (className) {
         snapshotCard.classList.remove(className);
       });
@@ -2994,9 +3042,14 @@
         }, revealDuration);
         return;
       }
-
       setCardOpen(true);
-      closeButton.focus();
+      const mobileLayout = window.matchMedia("(max-width: 600px)").matches;
+      closeButton.focus({
+        preventScroll: mobileLayout
+      });
+      if (mobileLayout) {
+        window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY);
+      }
     });
 
     sendButton.addEventListener("click", sendCard);
